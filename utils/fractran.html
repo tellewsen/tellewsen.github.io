@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.4-WfSt43.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CFl-J4yV.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C7yYBKze.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CGPgnPDo.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.Cl1YSSYM.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.DnnxLWHD.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/Dd_uD5pT.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/FsHNc-lK.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/Cr8tUV58.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/24.FOtMgBa0.js" rel="modulepreload">
+		<!--1ji2ec--><!----><title>FRACTRAN — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.DJ2Ssn2N.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/24.ds0bHWNB.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/utils" class="svelte-fkvc1s active">~/utils</a></li></ul></nav><!----> <!--[--><!--[--><!--[-1--><!--[--><section class="fractran svelte-1ji2ec"><div class="section-label">// fractran</div> <p class="intro svelte-1ji2ec"><a href="https://en.wikipedia.org/wiki/FRACTRAN">FRACTRAN</a> is John Conway's programming
+		language with nothing but fractions. Start with a number n. On each step, multiply n by the
+		first fraction in the list that gives a whole number. If none does, the program halts. Think of
+		n's prime factorization as registers: 2<sup>3</sup>·3<sup>5</sup> holds 3 in register 2 and 5 in register
+		3.</p> <p class="intro svelte-1ji2ec"><strong class="svelte-1ji2ec">Output:</strong> whenever n is exactly p<sup>k</sup> for the output prime p, the program
+		outputs k (PRIMEGAME's convention). With a <strong class="svelte-1ji2ec">print flag</strong> prime f set, it instead
+		outputs the output register every time f is in n, so the program can keep other registers while
+		printing; raise f for one step per output. In text mode, each output is read as a Unicode code
+		point, so 72 is <code>H</code> and 248 is <code>ø</code>.</p> <div class="card presets svelte-1ji2ec"><!--[--><button type="button" class="btn btn-secondary" title="Conway's prime generator: the powers of 2 it reaches have prime exponents.">PRIMEGAME</button><button type="button" class="btn btn-secondary" title="3/2 moves register 2 into register 3: 2^a · 3^b ends at 3^(a+b).">Addition</button><button type="button" class="btn btn-secondary" title="Prints text, one Unicode code point per power of 2. Characters must be distinct, since a state 2^c always leads the same way.">Blåbær!</button><!--]--></div> <div class="card inputs svelte-1ji2ec"><div class="field svelte-1ji2ec"><label for="fr-source" class="svelte-1ji2ec">Fractions</label> <textarea id="fr-source" rows="4" spellcheck="false" placeholder="17/91, 78/85, 19/51 …" class="svelte-1ji2ec">17/91, 78/85, 19/51, 23/38, 29/33, 77/29, 95/23, 77/19, 1/17, 11/13, 13/11, 15/14, 15/2, 55/1</textarea> <small class="svelte-1ji2ec">Separate with commas, spaces or newlines. Powers allowed: 2^5·3/7. # starts a comment.</small></div> <div class="row svelte-1ji2ec"><label class="field svelte-1ji2ec"><span class="svelte-1ji2ec">Start</span> <textarea rows="1" spellcheck="false" class="start svelte-1ji2ec">2</textarea></label> <label class="field narrow svelte-1ji2ec"><span class="svelte-1ji2ec">Output prime</span> <input value="2" inputmode="numeric"/></label> <label class="field narrow svelte-1ji2ec"><span class="svelte-1ji2ec">Print flag</span> <input value="" inputmode="numeric" placeholder="off"/></label> <label class="field narrow svelte-1ji2ec"><span class="svelte-1ji2ec">Step limit</span> <input type="number" min="1" value="1000000"/></label></div> <!--[-1--><!--]--> <div class="controls svelte-1ji2ec"><!--[-1--><button type="button" class="btn btn-primary">Run</button><!--]--> <button type="button" class="btn btn-secondary">Step</button> <button type="button" class="btn btn-secondary">Reset</button></div></div> <!--[0--><div class="card svelte-1ji2ec"><div class="label svelte-1ji2ec">Program</div> <ol class="fractions svelte-1ji2ec"><!--[--><li class="svelte-1ji2ec">17/91</li><li class="svelte-1ji2ec">78/85</li><li class="svelte-1ji2ec">19/51</li><li class="svelte-1ji2ec">23/38</li><li class="svelte-1ji2ec">29/33</li><li class="svelte-1ji2ec">77/29</li><li class="svelte-1ji2ec">95/23</li><li class="svelte-1ji2ec">77/19</li><li class="svelte-1ji2ec">1/17</li><li class="svelte-1ji2ec">11/13</li><li class="svelte-1ji2ec">13/11</li><li class="svelte-1ji2ec">15/14</li><li class="svelte-1ji2ec">15/2</li><li class="svelte-1ji2ec">55</li><!--]--></ol></div> <div class="card svelte-1ji2ec"><div class="status svelte-1ji2ec"><span>step <strong>0</strong></span> <!--[-1--><!--]--></div> <div class="label svelte-1ji2ec">State</div> <div class="mono state svelte-1ji2ec" data-testid="state">2</div> <div class="mono muted svelte-1ji2ec">= 2</div></div> <div class="card svelte-1ji2ec"><div class="output-head svelte-1ji2ec"><div class="label svelte-1ji2ec">Output (0)</div> <div class="toggle svelte-1ji2ec" role="group" aria-label="Output mode"><button type="button" class="svelte-1ji2ec active">Numbers</button> <button type="button" class="svelte-1ji2ec">Text</button></div></div> <pre class="output svelte-1ji2ec" data-testid="output"><!--[-1--><!--]--></pre></div><!--]--></section><!--]--><!--]--><!--]--><!--]--> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_ab274o = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1793523576414"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.4-WfSt43.js").then(async (kit) => {
+						kit.init(__sveltekit_ab274o);
+						const app = await import("../internal/immutable/entry/app.Cl1YSSYM.js");
+						kit.start(app, element, {
+							node_ids: [0, 24],
+							data: [{type:"data",data:null,uses:{}},null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
