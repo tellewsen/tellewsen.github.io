@@ -24,9 +24,9 @@ publishing, and stops if either fails. Nothing else enforces formatting (no
 pre-commit hook, no CI), so run `pnpm format` before committing or deploy
 will refuse. Deploy only after the latest commit is pushed.
 
-Test suite: Vitest, covering src/lib/tenk/, src/lib/cube/ and src/lib/sun/
-(pure logic) plus component tests for /utils/tenk, /utils/cube,
-/utils/mastermorphix and /utils/sun. No tests exist yet for other
+Test suite: Vitest, covering src/lib/tenk/, src/lib/cube/, src/lib/sun/ and
+src/lib/fractran/ (pure logic) plus component tests for /utils/tenk,
+/utils/cube, /utils/mastermorphix, /utils/sun and /utils/fractran. No tests exist yet for other
 routes/components.
 
 ## Architecture
@@ -77,6 +77,14 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
   `horizons.fixture.json`, sun positions fetched once from the JPL Horizons
   API (query recorded in the file); the page's §8 quotes the measured errors,
   so update both if the model changes.
+- `src/routes/utils/fractran/` — FRACTRAN interpreter. `src/lib/fractran/fractran.ts`
+  keeps the state as prime-exponent registers (a step is integer compares, no
+  BigInt maths); fractions are reduced to lowest terms on parse. Output follows
+  PRIMEGAME's convention: a state that is exactly p^k for the output prime
+  emits k. With a print-flag prime set, every state containing it emits the
+  output register instead. Text mode reads each output as a Unicode code point. `messageProgram`
+  generates the text preset; it needs distinct characters because a state 2^c
+  always continues the same way.
 - `src/routes/about/` — empty directory (about page not yet created)
 
 ### Blog post pattern

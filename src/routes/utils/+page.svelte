@@ -53,6 +53,10 @@
 			<div class="util-name">sun</div>
 			<div class="util-desc">The sun's path through the year, and the maths behind it</div>
 		</a>
+		<a href="/utils/fractran" class="card util-card">
+			<div class="util-name">fractran</div>
+			<div class="util-desc">FRACTRAN interpreter: programs made of fractions</div>
+		</a>
 	</div>
 </section>
 
