@@ -97,6 +97,11 @@
 			{#each entries as entry (entry.id)}
 				<div class="entry">
 					<div class="t-line"><span class="t-prompt">$</span>{entry.input}</div>
+					{#if entry.art}
+						<div class="t-art" role="img" aria-label={entry.art.alt}>
+							<pre class:moving={entry.art.moving}>{entry.art.text}</pre>
+						</div>
+					{/if}
 					{#each entry.lines as line}
 						<div class="t-out">
 							{#each line as { text, kind, href, run: command }}{#if href}<a
@@ -230,6 +235,40 @@
 		display: block;
 		width: 200px;
 		margin: 8px 0;
+	}
+
+	.t-art {
+		overflow-x: auto;
+		margin: 4px 0;
+	}
+
+	.t-art pre {
+		/* JetBrains Mono would merge pairs such as |= and ||. */
+		font-variant-ligatures: none;
+		font-family: inherit;
+		line-height: 1.25;
+		width: max-content;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.t-art:has(.moving) {
+			overflow: hidden;
+		}
+		.moving {
+			position: relative;
+			animation: drive 5s linear forwards;
+		}
+	}
+
+	@keyframes drive {
+		from {
+			left: 100%;
+			transform: none;
+		}
+		to {
+			left: 0;
+			transform: translateX(-100%);
+		}
 	}
 
 	.terminal button {

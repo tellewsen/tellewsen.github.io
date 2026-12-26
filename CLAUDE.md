@@ -39,7 +39,8 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
 - `src/routes/+page.svelte` — home page. Its terminal is `src/lib/terminal/`:
   `commands.ts` is the command table (pure: input in, `Output` data out) and
   `Terminal.svelte` renders it. Heavy imports (moment, qrcode) are loaded only
-  when a command needs them. `+page.server.ts` inlines the post list.
+  when a command needs them. `easterEggs.ts` holds hidden commands, kept out of
+  `help` and tab completion on purpose. `+page.server.ts` inlines the post list.
 - `src/routes/posts/` — blog section; `src/lib/posts.ts` auto-discovers all post subdirectories
 - `src/routes/utils/` — small browser-based utility tools (b64, bmi, cidr, fnr, jwt, qr, uuid).
   The index and the terminal both list `src/lib/utils.ts`, so add new utilities

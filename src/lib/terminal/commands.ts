@@ -1,4 +1,5 @@
 import type { Post } from '#lib/posts.ts';
+import { EASTER_EGGS } from './easterEggs.ts';
 import { UTILS } from '#lib/utils.ts';
 import { base64Decode, base64Encode } from '#lib/tools/b64.ts';
 import { parseIpRange } from '#lib/tools/cidr.ts';
@@ -22,6 +23,8 @@ export interface Output {
 	/** Text offered by the copy button. */
 	copy?: string;
 	image?: { src: string; alt: string };
+	/** ASCII art, never wrapped. `moving` drives it across the screen once. */
+	art?: { text: string; alt: string; moving?: boolean };
 	/** Site path to go to. */
 	navigate?: string;
 	clear?: boolean;
@@ -165,7 +168,8 @@ export const COMMANDS: Record<string, Command> = {
 					{ text: usage.slice(name.length).padEnd(27 - name.length) },
 					{ text: desc, kind: 'desc' }
 				]),
-				[{ text: 'tab completes, ↑/↓ recall. Everything runs in your browser.', kind: 'muted' }]
+				[{ text: 'tab completes, ↑/↓ recall. Everything runs in your browser.', kind: 'muted' }],
+				[{ text: 'Not every command is on this list.', kind: 'muted' }]
 			]
 		})
 	},
@@ -321,6 +325,7 @@ export async function execute(input: string, posts: Post[]): Promise<Output> {
 	try {
 		if (name === 'cd') return open(unquote(rest), posts);
 		if (Object.hasOwn(COMMANDS, name)) return await COMMANDS[name].run(unquote(rest), posts);
+		if (Object.hasOwn(EASTER_EGGS, name)) return EASTER_EGGS[name](unquote(rest));
 		// Utilities too big for a prompt, such as yatzy, open their page.
 		if (!rest && UTILS.some((util) => util.name === name)) return open(name, posts);
 		return {
