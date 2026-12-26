@@ -1,0 +1,1 @@
+import{n as e}from"./hePW80VL.js";var t=e({load:()=>n}),n=()=>({metadata:{title:`More utils`,date:`2025-07-25T20:00:00+02:00`}});export{t};

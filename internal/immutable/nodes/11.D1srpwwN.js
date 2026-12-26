@@ -1,5 +1,0 @@
-import{L as e,V as t,Z as n,_t as r,a as i,gt as a,it as o,ot as s,q as c,st as l,t as u,tt as d,vt as f,yt as p,z as m}from"../chunks/2gBRieiw.js";import"../chunks/BfzIs0Lv.js";import{t as h}from"../chunks/BqZc-Ljk.js";import{t as g}from"../chunks/B8qDlQ9s.js";var _=t(`<article><h1> </h1> <small><!></small> <hr/> <p>The site got a few new utils today. Most of it is just thrown together by Copilot and ChatGPT to
-		get a better feel of what different models are capable of. They can at least do simple stuff,
-		but making it correct on the first attempt usually fails, and anything slightly complicated
-		rarely works well.</p> <p>I also updated the nav bar, making it its own component instead of just having a nav tag on the
-		layout page.</p></article>`);function v(t,g){r(g,!1);let v=u(g,`data`,8);i();var y=_(),b=o(y),x=s(b,!0),S=l(b,2),C=o(S);h(C,{get iso(){return c(v()),n(()=>v().metadata.date)}}),p(S),f(6),p(y),d(()=>e(x,(c(v()),n(()=>v().metadata.title)))),m(t,y),a()}export{v as component,g as universal};

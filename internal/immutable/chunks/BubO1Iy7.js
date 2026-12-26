@@ -1,0 +1,1 @@
+import{n as e}from"./hePW80VL.js";var t=e({load:()=>n}),n=()=>({metadata:{title:`Wifi mode for qr codes`,date:`2025-07-17T19:45:00+02:00`}});export{t};

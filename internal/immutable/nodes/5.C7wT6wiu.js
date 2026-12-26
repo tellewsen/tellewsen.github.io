@@ -1,0 +1,3 @@
+import{I as e,P as t}from"../chunks/BP8MqdoA.js";import{t as n}from"../chunks/DvKR5Xbw.js";import"../chunks/Csm1J5to.js";var r=e(`<p>Welcome to the site. Nothing special to say so far. At the moment this is just a convenient place
+	to keep track of projects I've been a part of. Hopefully moving to this format will make adding
+	small updates about interesting things more convenient in the future.</p>`);function i(e){var n=r();t(e,n)}export{i as component,n as universal};

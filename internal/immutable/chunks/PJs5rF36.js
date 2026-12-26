@@ -1,0 +1,1 @@
+import{n as e}from"./hePW80VL.js";var t=e({load:()=>n}),n=()=>({metadata:{title:`BMI calculator`,date:`2025-07-19T15:10:00+02:00`}});export{t};

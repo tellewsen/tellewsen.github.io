@@ -1,7 +1,0 @@
-import{L as e,V as t,Z as n,_t as r,a as i,gt as a,it as o,ot as s,q as c,st as l,t as u,tt as d,vt as f,yt as p,z as m}from"../chunks/2gBRieiw.js";import"../chunks/BfzIs0Lv.js";import{t as h}from"../chunks/BqZc-Ljk.js";import{t as g}from"../chunks/CbNmiyr5.js";var _=t(`<article><h1> </h1> <small><!></small> <hr/> <p>A while back I read a KTH bachelor's thesis on solving Scandinavian Yatzy optimally with
-		backward-induction dynamic programming, and wanted to try building one myself. That turned into
-		a CPU solver and a Windows desktop app that gives live move recommendations while you play a
-		real game.</p> <p>This week I compiled the same solver to WebAssembly, so there's now a <a href="/utils/yatzy">browser version</a> too. No install, runs entirely client-side. Solo mode only, since the desktop app's vs-Computer
-		mode needs a win-probability table that's too big to ship to a page. You can also click any scorecard
-		row to enter a score you already wrote down on paper, so it works fine jumping into a game that's
-		already a few turns in.</p> <p>Built with Claude Code, same as the last redesign.</p></article>`);function v(t,g){r(g,!1);let v=u(g,`data`,8);i();var y=_(),b=o(y),x=s(b,!0),S=l(b,2),C=o(S);h(C,{get iso(){return c(v()),n(()=>v().metadata.date)}}),p(S),f(8),p(y),d(()=>e(x,(c(v()),n(()=>v().metadata.title)))),m(t,y),a()}export{v as component,g as universal};
