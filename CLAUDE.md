@@ -17,7 +17,7 @@ pnpm lint          # Check formatting (prettier --check)
 pnpm verify        # lint + check + test
 ```
 
-**Deploying:** use `pnpm run deploy`, not `pnpm deploy`: in pnpm 10 the
+**Deploying:** use `pnpm run deploy`, not `pnpm deploy`: the
 latter is pnpm's own workspace command and fails with
 `ERR_PNPM_NOTHING_TO_DEPLOY`. It runs `pnpm verify` and `pnpm build` before
 publishing, and stops if either fails. Nothing else enforces formatting (no

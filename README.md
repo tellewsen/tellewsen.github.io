@@ -38,12 +38,12 @@ pnpm dev
 ```bash
 pnpm build       # Output to /build
 pnpm preview     # Preview the build locally
-pnpm deploy      # Push /build to GitHub Pages via gh-pages
+pnpm run deploy  # Verify, build and push /build to GitHub Pages via gh-pages
 ```
 
 ### GitHub Pages deployment
 
-The site is deployed to GitHub Pages using the `gh-pages` npm package. Running `pnpm deploy` will build and push the `/build` directory to the `gh-pages` branch on GitHub.
+The site is deployed to GitHub Pages using the `gh-pages` npm package. Running `pnpm run deploy` will verify, build and push the `/build` directory to the `gh-pages` branch on GitHub.
 
 ### Cloudflare Worker for curl
 
