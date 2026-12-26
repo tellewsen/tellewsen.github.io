@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 	import Morphix3D from '#lib/cube/Morphix3D.svelte';
-	import SolutionSteps from '#lib/cube/SolutionSteps.svelte';
-	import { type CubieCube, applyMoves, randomCube, solvedCube } from '#lib/cube/cubie.ts';
+	import SolvePanel from '#lib/cube/SolvePanel.svelte';
+	import ViewControls from '#lib/cube/ViewControls.svelte';
+	import { type CubieCube, randomCube, solvedCube } from '#lib/cube/cubie.ts';
 	import { CENTER_SLOT, SLOT_POSITIONS, pieceAt, slotKind } from '#lib/cube/geometry.ts';
 	import {
 		checkMorphix,
@@ -11,7 +12,9 @@
 		slotLook,
 		slotOptions
 	} from '#lib/cube/morphix.ts';
-	import { createSolverClient, type SolverClient } from '#lib/cube/solverClient.ts';
+	import { marksToFlash, type Problem } from '#lib/cube/problems.ts';
+	import { createSolveSession } from '#lib/cube/solveSession.svelte.ts';
+	import UtilPage from '#lib/UtilPage.svelte';
 
 	const PRESETS: Record<string, string> = {
 		red: '#d32f2f',
@@ -31,42 +34,29 @@
 	// Tips are much bigger than the other pieces; scale thumbnails to fit.
 	const THUMB_PX = { corner: 24, edge: 36, center: 48 };
 
-	let colorNames = ['red', 'yellow', 'green', 'blue'];
-	$: colors = colorNames.map((n) => PRESETS[n]);
+	const session = createSolveSession();
 
-	let cube: CubieCube = solvedCube();
-	let selected: number | null = null;
-	let rx = -15;
-	let ry = 0;
+	let colorNames = $state.raw(['red', 'yellow', 'green', 'blue']);
+	let cube = $state.raw<CubieCube>(solvedCube());
+	/** Slot being edited. */
+	let selected = $state<number | null>(null);
+	let rx = $state(-15);
+	let ry = $state(0);
+	let focusedProblem = $state<number | null>(null);
 
-	let solver: SolverClient | null = null;
-	let ready = false;
-	let solving = false;
-	let requestId = 0;
-	let focusedError: number | null = null;
+	const colors = $derived(colorNames.map((n) => PRESETS[n]));
+	const check = $derived(checkMorphix(cube, colorNames));
+	const problems = $derived<Problem[]>(
+		check.ok ? [] : check.errors.map((e) => ({ message: e.message, marks: e.slots }))
+	);
+	const highlight = $derived(session.solution ? [] : marksToFlash(problems, focusedProblem));
+	const shown = $derived(session.position ?? cube);
+	const options = $derived(selected === null ? [] : slotOptions(cube, selected));
+	const currentLook = $derived(selected === null ? '' : slotLook(cube, selected));
+	const optionLabels = $derived(labelOptions(options, selected, colorNames));
+	const optionView = $derived(selected === null ? { rx: 0, ry: 0 } : outsideView(selected));
 
-	let solution: { start: CubieCube; moves: number[] } | null = null;
-	let step = 0;
-
-	$: check = checkMorphix(cube, colorNames);
-	$: errors = check.ok ? [] : check.errors;
-	$: if (focusedError !== null && focusedError >= errors.length) focusedError = null;
-	$: highlight = solution
-		? []
-		: focusedError !== null
-			? errors[focusedError].slots
-			: errors.flatMap((e) => e.slots);
-	$: shown = solution ? applyMoves(solution.start, solution.moves.slice(0, step)) : cube;
-	$: options = selected === null ? [] : slotOptions(cube, selected);
-	$: currentLook = selected === null ? '' : slotLook(cube, selected);
-	$: optionLabels = labelOptions(options, selected, colorNames);
-	$: optionView = selected === null ? { rx: 0, ry: 0 } : outsideView(selected);
-	$: centerName = (face: number) =>
-		pieceColors(CENTER_SLOT + face)
-			.map((c) => colorNames[c])
-			.join('-');
-
-	onMount(async () => {
+	onMount(() => {
 		try {
 			const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
 			if (Array.isArray(saved) && saved.length === 4 && saved.every((n) => n in PRESETS)) {
@@ -75,16 +65,10 @@
 		} catch {
 			// Storage unavailable; keep the defaults.
 		}
-		solver = await createSolverClient();
-		await solver.ready;
-		ready = true;
 	});
 
-	onDestroy(() => solver?.destroy());
-
 	function setColorName(index: number, name: string) {
-		colorNames[index] = name;
-		colorNames = colorNames;
+		colorNames = colorNames.with(index, name);
 		try {
 			localStorage.setItem(STORAGE_KEY, JSON.stringify(colorNames));
 		} catch {
@@ -93,33 +77,27 @@
 	}
 
 	function edit(next: CubieCube) {
-		requestId++;
-		solving = false;
+		session.cancel();
 		cube = next;
 	}
 
 	function reset(next: CubieCube) {
-		solution = null;
-		step = 0;
+		session.clear();
 		selected = null;
 		edit(next);
 	}
 
-	async function handleSolve() {
-		if (!check.ok || !solver) return;
-		const candidates = check.candidates;
-		solving = true;
+	function solve() {
+		if (!check.ok) return;
 		selected = null;
-		const id = ++requestId;
-		const { moves, index } = await solver.solve(
-			candidates,
-			{ centers: true, timeoutMs: 500 },
-			1500
-		);
-		if (id !== requestId) return;
-		solving = false;
-		solution = { start: candidates[index], moves };
-		step = 0;
+		session.solve(check.candidates, { centers: true, timeoutMs: 500 }, 1500);
+	}
+
+	/** Names a two-colour edge (a 3x3 center) by its colours, e.g. "yellow-blue". */
+	function centerName(face: number): string {
+		return pieceColors(CENTER_SLOT + face)
+			.map((c) => colorNames[c])
+			.join('-');
 	}
 
 	// View angles that look straight at a slot from outside (front kept
@@ -150,13 +128,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Master Pyramorphix solver — ellewsen.no</title>
-</svelte:head>
-
-<section class="morphix-page">
-	<div class="section-label">// utils / mastermorphix</div>
-
+<UtilPage name="mastermorphix" title="Master Pyramorphix solver">
 	<p class="intro">
 		Master Pyramorphix (Mastermorphix) solver. It turns like a 3x3 <a href="/utils/cube"
 			>Rubik's cube</a
@@ -177,7 +149,7 @@
 			<select
 				aria-label="Colour {i + 1}"
 				value={name}
-				on:change={(e) => setColorName(i, e.currentTarget.value)}
+				onchange={(e) => setColorName(i, e.currentTarget.value)}
 			>
 				{#each Object.keys(PRESETS) as preset}
 					<option value={preset}>{preset}</option>
@@ -189,39 +161,29 @@
 	<Morphix3D
 		cube={shown}
 		{colors}
-		editable={!solution}
+		editable={!session.solution}
 		{selected}
 		{highlight}
 		bind:rx
 		bind:ry
-		on:select={(e) => (selected = e.detail === selected ? null : e.detail)}
+		onselect={(slot) => (selected = slot === selected ? null : slot)}
 	/>
 
 	<div class="card actions-card">
+		<ViewControls bind:rx bind:ry topTilt={-15} bottomTilt={30} />
 		<div class="row">
-			<button type="button" class="btn btn-secondary" on:click={() => (ry -= 90)}
-				>◀ Turn view</button
-			>
-			<button type="button" class="btn btn-secondary" on:click={() => (rx = rx < 0 ? 30 : -15)}
-				>{rx < 0 ? 'Show bottom' : 'Show top'}</button
-			>
-			<button type="button" class="btn btn-secondary" on:click={() => (ry += 90)}
-				>Turn view ▶</button
-			>
-		</div>
-		<div class="row">
-			<button type="button" class="btn btn-secondary" on:click={() => reset(solvedCube())}
+			<button type="button" class="btn btn-secondary" onclick={() => reset(solvedCube())}
 				>Solved</button
 			>
 			<button
 				type="button"
 				class="btn btn-secondary"
-				on:click={() => reset(randomCube(Math.random, true))}>Random</button
+				onclick={() => reset(randomCube(Math.random, true))}>Random</button
 			>
 		</div>
 	</div>
 
-	{#if !solution}
+	{#if !session.solution}
 		<div class="card edit-card">
 			{#if selected === null}
 				<p class="hint">Click a piece on the model to change it.</p>
@@ -240,7 +202,7 @@
 							aria-label={optionLabels[k]}
 							aria-pressed={active}
 							title={optionLabels[k]}
-							on:click={() => edit(option)}
+							onclick={() => edit(option)}
 						>
 							<Morphix3D
 								cube={option}
@@ -258,40 +220,14 @@
 		</div>
 	{/if}
 
-	<div class="card solve-card">
-		{#if solution}
-			<SolutionSteps moves={solution.moves} bind:step describe={describeMove} />
-			<button type="button" class="btn btn-secondary" on:click={() => (solution = null)}
-				>Edit puzzle</button
-			>
-		{:else if !check.ok}
-			<ul class="errors">
-				{#each errors as error, i}
-					<li>
-						{#if error.slots.length}
-							<button
-								type="button"
-								class="error-link"
-								on:mouseenter={() => (focusedError = i)}
-								on:mouseleave={() => (focusedError = null)}
-								on:focus={() => (focusedError = i)}
-								on:blur={() => (focusedError = null)}>{error.message}</button
-							>
-						{:else}
-							{error.message}
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<button
-				type="button"
-				class="btn btn-primary"
-				disabled={!ready || solving}
-				on:click={handleSolve}>{solving ? 'Solving…' : ready ? 'Solve' : 'Loading solver…'}</button
-			>
-		{/if}
-	</div>
+	<SolvePanel
+		{session}
+		{problems}
+		bind:focused={focusedProblem}
+		describe={describeMove}
+		editLabel="Edit puzzle"
+		onsolve={solve}
+	/>
 
 	<div class="card">
 		<details>
@@ -309,23 +245,12 @@
 			</ul>
 		</details>
 	</div>
-</section>
+</UtilPage>
 
 <style>
-	.morphix-page {
-		padding: 56px 0;
-	}
-	.intro {
-		color: var(--muted);
-		font-size: 13px;
-		max-width: 640px;
-	}
 	.intro strong,
 	.hint strong {
 		color: var(--bright);
-	}
-	.card {
-		margin-bottom: 16px;
 	}
 	.colors-card {
 		display: flex;
@@ -347,10 +272,6 @@
 		display: flex;
 		gap: 8px;
 		flex-wrap: wrap;
-		margin-bottom: 10px;
-	}
-	.row:last-child {
-		margin-bottom: 0;
 	}
 	.options {
 		display: flex;
@@ -371,45 +292,7 @@
 	.option-active:hover {
 		border-color: var(--accent);
 	}
-	.btn:disabled {
-		opacity: 0.5;
-		cursor: default;
-	}
-	.errors {
-		margin: 0;
-		padding-left: 18px;
-		font-size: 13px;
-		color: var(--accent3);
-	}
-	.error-link {
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		color: inherit;
-		text-align: left;
-		cursor: help;
-		text-decoration: underline dotted;
-	}
 	.hint {
-		font-size: 13px;
-		color: var(--muted);
 		margin: 10px 0;
-	}
-	.solve-card > .btn-secondary {
-		margin-top: 10px;
-	}
-	summary {
-		cursor: pointer;
-		font-size: 13px;
-		font-weight: 600;
-		color: var(--bright);
-	}
-	.rules-list {
-		margin: 10px 0 0;
-		padding-left: 18px;
-		font-size: 13px;
-		color: var(--muted);
-		line-height: 1.5;
 	}
 </style>

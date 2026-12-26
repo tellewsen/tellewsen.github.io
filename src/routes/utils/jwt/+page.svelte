@@ -1,41 +1,39 @@
 <script lang="ts">
-	import { decodeJwt } from '#lib/tools/jwt.ts';
+	import { decodeJwt, type DecodedJwt } from '#lib/tools/jwt.ts';
+	import UtilPage from '#lib/UtilPage.svelte';
 
-	let jwt: string = '';
-	let header: object | null = null;
-	let payload: object | null = null;
-	let error: string | null = null;
+	let jwt = $state('');
+	let decoded = $state.raw<DecodedJwt | null>(null);
+	let error = $state<string | null>(null);
 
 	function decode() {
-		error = null;
-		header = null;
-		payload = null;
 		try {
-			({ header, payload } = decodeJwt(jwt));
+			decoded = decodeJwt(jwt);
+			error = null;
 		} catch (e) {
+			decoded = null;
 			error = (e as Error).message;
 		}
 	}
 </script>
 
-<h2>JWT Decoder</h2>
+<UtilPage name="jwt" title="JWT Decoder">
+	<h2>JWT Decoder</h2>
 
-<textarea bind:value={jwt} placeholder="Paste your JWT here..."></textarea>
-<button on:click={decode}>Decode</button>
+	<textarea bind:value={jwt} placeholder="Paste your JWT here..."></textarea>
+	<button type="button" onclick={decode}>Decode</button>
 
-{#if error}
-	<p style="color: red;">{error}</p>
-{/if}
+	{#if error}
+		<p class="error">{error}</p>
+	{/if}
 
-{#if header}
-	<h3>Header</h3>
-	<pre>{JSON.stringify(header, null, 2)}</pre>
-{/if}
-
-{#if payload}
-	<h3>Payload</h3>
-	<pre>{JSON.stringify(payload, null, 2)}</pre>
-{/if}
+	{#if decoded}
+		<h3>Header</h3>
+		<pre>{JSON.stringify(decoded.header, null, 2)}</pre>
+		<h3>Payload</h3>
+		<pre>{JSON.stringify(decoded.payload, null, 2)}</pre>
+	{/if}
+</UtilPage>
 
 <style>
 	textarea {

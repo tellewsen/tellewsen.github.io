@@ -17,12 +17,12 @@ src/
   app.css           # Global design system (CSS variables, shared classes)
   lib/
     Nav.svelte      # Site navigation
-    Timestamp.svelte
-    FnrGenerator.svelte
+    UtilPage.svelte # Shell shared by the pages under /utils
+    tools/          # Pure logic behind the small utilities
   routes/
     +layout.svelte  # Shell wrapper, footer
     +page.svelte    # Homepage
-    posts/          # Blog posts (one directory per post, YYYYMMDD)
+    posts/(post)/   # Blog posts (one directory per post, YYYYMMDD)
     utils/          # Browser-based utility tools
 ```
 
@@ -53,33 +53,27 @@ The site uses a Cloudflare Worker to serve a styled ASCII response when accessed
 
 ## Adding a post
 
-Create a new directory under `src/routes/posts/YYYYMMDD/` with two files:
+Create a new directory under `src/routes/posts/(post)/YYYYMMDD/` with two files. The `(post)`
+folder is a route group: it gives every post the same frame and does not show up in the URL, so
+the post is served at `/posts/YYYYMMDD`.
 
-**`+page.js`** — metadata:
+**`+page.js`** — metadata (`summary` is optional):
 
 ```js
 export const load = () => ({
 	metadata: {
 		title: 'Post title',
-		date: '2026-01-01T12:00:00+01:00'
+		date: '2026-01-01T12:00:00+01:00',
+		summary: 'One line for the post index.'
 	}
 });
 ```
 
-**`+page.svelte`** — content:
+**`+page.svelte`** — the text, and nothing else. The title, date and `<article>` wrapper come from
+`(post)/+layout.svelte`:
 
 ```svelte
-<script>
-	import Timestamp from '$lib/Timestamp.svelte';
-	export let data;
-</script>
-
-<article>
-	<h1>{data.metadata.title}</h1>
-	<small><Timestamp iso={data.metadata.date} /></small>
-	<hr />
-	<p>...</p>
-</article>
+<p>...</p>
 ```
 
 The post index at `/posts` picks up new posts automatically via `import.meta.glob`.

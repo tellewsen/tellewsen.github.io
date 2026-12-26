@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
 	import Cube3D from '#lib/cube/Cube3D.svelte';
-	import SolutionSteps from '#lib/cube/SolutionSteps.svelte';
-	import { type CubieCube, applyMoves, randomCube, solvedCube } from '#lib/cube/cubie.ts';
+	import SolvePanel from '#lib/cube/SolvePanel.svelte';
+	import ViewControls from '#lib/cube/ViewControls.svelte';
+	import { randomCube, solvedCube } from '#lib/cube/cubie.ts';
 	import {
 		type Facelets,
 		blankFacelets,
@@ -10,87 +10,42 @@
 		fromFacelets,
 		COLOR_NAMES
 	} from '#lib/cube/facelet.ts';
-	import { createSolverClient, type SolverClient } from '#lib/cube/solverClient.ts';
+	import { marksToFlash, type Problem } from '#lib/cube/problems.ts';
+	import { createSolveSession } from '#lib/cube/solveSession.svelte.ts';
+	import UtilPage from '#lib/UtilPage.svelte';
 
 	const COLORS = ['#f4f4f4', '#d32f2f', '#089b48', '#ffd500', '#ff6d00', '#0b4fb3'];
 	const FACE_WORDS = ['top', 'right', 'front', 'bottom', 'left', 'back'];
 
-	let facelets: Facelets = blankFacelets();
-	let selected: number | null = 0;
-	let rx = -25;
-	let ry = -35;
+	const session = createSolveSession();
 
-	let solver: SolverClient | null = null;
-	let ready = false;
-	let solving = false;
-	let requestId = 0;
-	let pendingStart: CubieCube | null = null;
+	let facelets = $state.raw<Facelets>(blankFacelets());
+	/** Colour being painted, or null for the eraser. */
+	let selected = $state<number | null>(0);
+	let rx = $state(-25);
+	let ry = $state(-35);
+	let focusedProblem = $state<number | null>(null);
 
-	// Error whose stickers are highlighted alone (hovered/focused); otherwise
-	// the stickers of every error are highlighted.
-	let focusedError: number | null = null;
-
-	let solution: { start: CubieCube; moves: number[] } | null = null;
-	let step = 0;
-
-	$: parsed = fromFacelets(facelets);
-	$: errors = parsed.ok ? [] : parsed.errors;
-	$: if (focusedError !== null && focusedError >= errors.length) focusedError = null;
-	$: highlight = solution
-		? []
-		: focusedError !== null
-			? errors[focusedError].facelets
-			: errors.flatMap((e) => e.facelets);
-	$: shown = solution
-		? toFacelets(applyMoves(solution.start, solution.moves.slice(0, step)))
-		: facelets;
-
-	onMount(async () => {
-		solver = await createSolverClient();
-		await solver.ready;
-		ready = true;
-	});
-
-	onDestroy(() => solver?.destroy());
-
-	// Any edit makes an in-flight solve stale.
-	function cancelSolve() {
-		requestId++;
-		solving = false;
-	}
+	const parsed = $derived(fromFacelets(facelets));
+	const problems = $derived<Problem[]>(
+		parsed.ok ? [] : parsed.errors.map((e) => ({ message: e.message, marks: e.facelets }))
+	);
+	const highlight = $derived(session.solution ? [] : marksToFlash(problems, focusedProblem));
+	const shown = $derived(session.position ? toFacelets(session.position) : facelets);
 
 	function paint(index: number) {
-		cancelSolve();
-		facelets[index] = selected;
-		facelets = facelets;
+		session.cancel();
+		facelets = facelets.with(index, selected);
 	}
 
 	function setFacelets(next: Facelets) {
-		cancelSolve();
-		clearSolution();
+		session.cancel();
+		session.clear();
 		facelets = next;
 	}
 
-	async function handleSolve() {
-		if (!parsed.ok) return;
-		const cube = parsed.cube;
-		solving = true;
-		pendingStart = cube;
-		const id = ++requestId;
-		const { moves } = await solver!.solve([cube]);
-		if (id === requestId) showSolution(moves);
-	}
-
-	function showSolution(moves: number[]) {
-		if (!pendingStart) return;
-		solving = false;
-		solution = { start: pendingStart, moves };
-		step = 0;
-	}
-
-	function clearSolution() {
-		solution = null;
-		step = 0;
+	function solve() {
+		if (parsed.ok) session.solve([parsed.cube]);
 	}
 
 	function describeMove(m: number): string {
@@ -101,13 +56,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Cube solver — ellewsen.no</title>
-</svelte:head>
-
-<section class="cube-page">
-	<div class="section-label">// utils / cube</div>
-
+<UtilPage name="cube" title="Cube solver">
 	<p class="intro">
 		Rubik's cube (3x3) solver. Hold your cube with the <strong>white</strong> center on top and the
 		<strong>green</strong> center facing you, then paint the stickers to match: pick a colour and
@@ -124,7 +73,7 @@
 				style:background={color}
 				aria-label="Paint {COLOR_NAMES[c]}"
 				aria-pressed={selected === c}
-				on:click={() => (selected = c)}
+				onclick={() => (selected = c)}
 			></button>
 		{/each}
 		<button
@@ -133,7 +82,7 @@
 			class:swatch-active={selected === null}
 			aria-label="Erase"
 			aria-pressed={selected === null}
-			on:click={() => (selected = null)}>✕</button
+			onclick={() => (selected = null)}>✕</button
 		>
 	</div>
 
@@ -141,79 +90,46 @@
 		facelets={shown}
 		colors={COLORS}
 		colorNames={COLOR_NAMES}
-		editable={!solution}
+		editable={!session.solution}
 		{highlight}
 		bind:rx
 		bind:ry
-		on:paint={(e) => paint(e.detail)}
+		onpaint={paint}
 	/>
 
 	<div class="card actions-card">
+		<ViewControls bind:rx bind:ry topTilt={-25} bottomTilt={25} />
 		<div class="row">
-			<button type="button" class="btn btn-secondary" on:click={() => (ry -= 90)}
-				>◀ Turn view</button
-			>
-			<button type="button" class="btn btn-secondary" on:click={() => (rx = rx < 0 ? 25 : -25)}
-				>{rx < 0 ? 'Show bottom' : 'Show top'}</button
-			>
-			<button type="button" class="btn btn-secondary" on:click={() => (ry += 90)}
-				>Turn view ▶</button
-			>
-		</div>
-		<div class="row">
-			<button type="button" class="btn btn-secondary" on:click={() => setFacelets(blankFacelets())}
+			<button type="button" class="btn btn-secondary" onclick={() => setFacelets(blankFacelets())}
 				>Clear</button
 			>
 			<button
 				type="button"
 				class="btn btn-secondary"
-				on:click={() => setFacelets(toFacelets(solvedCube()))}>Solved</button
+				onclick={() => setFacelets(toFacelets(solvedCube()))}>Solved</button
 			>
 			<button
 				type="button"
 				class="btn btn-secondary"
-				on:click={() => setFacelets(toFacelets(randomCube()))}>Random</button
+				onclick={() => setFacelets(toFacelets(randomCube()))}>Random</button
 			>
 		</div>
 	</div>
 
-	<div class="card solve-card">
-		{#if solution}
-			<SolutionSteps moves={solution.moves} bind:step describe={describeMove} />
-			<button type="button" class="btn btn-secondary" on:click={clearSolution}>Edit cube</button>
-		{:else if !parsed.ok}
-			<ul class="errors">
-				{#each errors as error, i}
-					<li>
-						{#if error.facelets.length}
-							<button
-								type="button"
-								class="error-link"
-								on:mouseenter={() => (focusedError = i)}
-								on:mouseleave={() => (focusedError = null)}
-								on:focus={() => (focusedError = i)}
-								on:blur={() => (focusedError = null)}>{error.message}</button
-							>
-						{:else}
-							{error.message}
-						{/if}
-					</li>
-				{/each}
-			</ul>
-			{#if highlight.length}
-				<p class="hint">
-					Problem stickers are flashing on the cube — hover an error to see only its stickers.
-				</p>
-			{/if}
-		{:else}
-			<button
-				type="button"
-				class="btn btn-primary"
-				disabled={!ready || solving}
-				on:click={handleSolve}>{solving ? 'Solving…' : ready ? 'Solve' : 'Loading solver…'}</button
-			>
+	<SolvePanel
+		{session}
+		{problems}
+		bind:focused={focusedProblem}
+		describe={describeMove}
+		editLabel="Edit cube"
+		onsolve={solve}
+	>
+		{#if highlight.length}
+			<p class="hint">
+				Problem stickers are flashing on the cube — hover an error to see only its stickers.
+			</p>
 		{/if}
-	</div>
+	</SolvePanel>
 
 	<div class="card">
 		<details>
@@ -231,22 +147,11 @@
 			</ul>
 		</details>
 	</div>
-</section>
+</UtilPage>
 
 <style>
-	.cube-page {
-		padding: 56px 0;
-	}
-	.intro {
-		color: var(--muted);
-		font-size: 13px;
-		max-width: 640px;
-	}
 	.intro strong {
 		color: var(--bright);
-	}
-	.card {
-		margin-bottom: 16px;
 	}
 	.palette-card {
 		display: flex;
@@ -275,50 +180,8 @@
 		display: flex;
 		gap: 8px;
 		flex-wrap: wrap;
-		margin-bottom: 10px;
-	}
-	.row:last-child {
-		margin-bottom: 0;
-	}
-	.btn:disabled {
-		opacity: 0.5;
-		cursor: default;
-	}
-	.errors {
-		margin: 0;
-		padding-left: 18px;
-		font-size: 13px;
-		color: var(--accent3);
-	}
-	.error-link {
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		color: inherit;
-		text-align: left;
-		cursor: help;
-		text-decoration: underline dotted;
 	}
 	.hint {
-		font-size: 13px;
-		color: var(--muted);
 		margin: 10px 0;
-	}
-	.solve-card > .btn-secondary {
-		margin-top: 10px;
-	}
-	summary {
-		cursor: pointer;
-		font-size: 13px;
-		font-weight: 600;
-		color: var(--bright);
-	}
-	.rules-list {
-		margin: 10px 0 0;
-		padding-left: 18px;
-		font-size: 13px;
-		color: var(--muted);
-		line-height: 1.5;
 	}
 </style>

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
 	kindScore,
 	countsFromDice,
+	diceFromCounts,
 	generateRollOutcomes,
 	bestCandidatesForCounts
 } from './scoring';
@@ -19,6 +20,13 @@ describe('kindScore', () => {
 		expect(kindScore(4, 4)).toBe(800);
 		expect(kindScore(4, 5)).toBe(1600);
 		expect(kindScore(4, 6)).toBe(3200);
+	});
+});
+
+describe('diceFromCounts', () => {
+	it('lists the faces a count vector stands for, lowest first', () => {
+		expect(diceFromCounts([2, 0, 3, 0, 1, 0])).toEqual([1, 1, 3, 3, 3, 5]);
+		expect(diceFromCounts([0, 0, 0, 0, 0, 0])).toEqual([]);
 	});
 });
 

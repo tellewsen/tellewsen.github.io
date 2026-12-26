@@ -26,6 +26,11 @@ export function countsFromDice(dice: number[]): number[] {
 	return counts;
 }
 
+/** Inverse of `countsFromDice`: the faces, lowest first. */
+export function diceFromCounts(counts: number[]): number[] {
+	return counts.flatMap((count, i) => Array<number>(count).fill(i + 1));
+}
+
 export interface RollOutcome {
 	prob: number;
 	counts: number[]; // length 6; counts[i] = number of (i+1)s rolled

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
 	export interface Series {
 		name: string;
 		color: string;
@@ -11,67 +11,53 @@
 <script lang="ts">
 	// One-axis line chart over the days of a year, with a crosshair tooltip.
 	// Click to pick a day.
-	import { createEventDispatcher } from 'svelte';
+	import { dateLabel, monthStarts, niceTicks, steppedDay } from './chart.ts';
 
-	export let series: Series[];
-	export let year: number;
-	export let selected = -1;
-	export let label: string;
-	export let format: (v: number) => string;
-	export let height = 220;
+	interface Props {
+		series: Series[];
+		year: number;
+		/** Day-of-year index of the picked day, or -1. */
+		selected?: number;
+		label: string;
+		format: (v: number) => string;
+		height?: number;
+		onpick?: (day: number) => void;
+	}
 
-	const dispatch = createEventDispatcher<{ pick: number }>();
+	let { series, year, selected = -1, label, format, height = 220, onpick }: Props = $props();
+
 	const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 	const M = { l: 44, r: 12, t: 10, b: 24 };
 
-	let width = 600;
-	let hover = -1;
+	let width = $state(600);
+	let hover = $state(-1);
 
-	$: days = series[0]?.values.length ?? 365;
-	$: all = series.flatMap((s) => s.values);
-	$: ticks = niceTicks(Math.min(...all), Math.max(...all));
-	$: lo = ticks[0];
-	$: hi = ticks[ticks.length - 1];
-	$: x = (i: number) => M.l + (i / (days - 1)) * (width - M.l - M.r);
-	$: y = (v: number) => M.t + ((hi - v) / (hi - lo)) * (height - M.t - M.b);
-	$: monthStarts = MONTHS.map((_, m) => (Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86_400_000);
-
-	function niceTicks(min: number, max: number): number[] {
-		if (max - min < 1e-9) [min, max] = [min - 1, max + 1];
-		const raw = (max - min) / 5;
-		const mag = 10 ** Math.floor(Math.log10(raw));
-		const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((s) => s >= raw) ?? raw;
-		const out: number[] = [];
-		for (let v = Math.floor(min / step) * step; v <= max + step * 0.999; v += step)
-			out.push(Math.round(v * 1e6) / 1e6);
-		return out;
-	}
+	const days = $derived(series[0]?.values.length ?? 365);
+	const all = $derived(series.flatMap((s) => s.values));
+	const ticks = $derived(niceTicks(Math.min(...all), Math.max(...all)));
+	const lo = $derived(ticks[0]);
+	const hi = $derived(ticks[ticks.length - 1]);
+	const x = $derived((i: number) => M.l + (i / (days - 1)) * (width - M.l - M.r));
+	const y = $derived((v: number) => M.t + ((hi - v) / (hi - lo)) * (height - M.t - M.b));
+	const starts = $derived(monthStarts(year));
 
 	/** Arrow keys step the picked day, so the chart doubles as a date slider. */
 	function onKey(e: KeyboardEvent) {
-		const step = { ArrowLeft: -1, ArrowRight: 1, PageDown: -30, PageUp: 30 }[e.key];
-		if (!step) return;
+		const day = steppedDay(e.key, selected, days);
+		if (day === null) return;
 		e.preventDefault();
-		dispatch('pick', (((selected + step) % days) + days) % days);
+		onpick?.(day);
 	}
 
-	function path(values: number[], x: (i: number) => number, y: (v: number) => number): string {
+	function path(values: number[]): string {
 		return values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
 	}
 
-	function dayAt(e: PointerEvent): number {
+	function dayAt(e: MouseEvent): number {
 		const svg = e.currentTarget as SVGSVGElement;
 		const px = e.clientX - svg.getBoundingClientRect().left;
 		const i = Math.round(((px - M.l) / (width - M.l - M.r)) * (days - 1));
 		return Math.max(0, Math.min(days - 1, i));
-	}
-
-	function dateLabel(i: number): string {
-		return new Date(Date.UTC(year, 0, 1 + i)).toLocaleDateString('en-GB', {
-			day: 'numeric',
-			month: 'short',
-			timeZone: 'UTC'
-		});
 	}
 </script>
 
@@ -94,11 +80,11 @@
 			aria-valuemin={0}
 			aria-valuemax={days - 1}
 			aria-valuenow={selected}
-			aria-valuetext={dateLabel(selected)}
-			on:keydown={onKey}
-			on:pointermove={(e) => (hover = dayAt(e))}
-			on:pointerleave={() => (hover = -1)}
-			on:click={(e) => dispatch('pick', dayAt(e as unknown as PointerEvent))}
+			aria-valuetext={dateLabel(year, selected)}
+			onkeydown={onKey}
+			onpointermove={(e) => (hover = dayAt(e))}
+			onpointerleave={() => (hover = -1)}
+			onclick={(e) => onpick?.(dayAt(e))}
 		>
 			{#each ticks as t (t)}
 				<line class="grid" class:zero={t === 0} x1={M.l} x2={width - M.r} y1={y(t)} y2={y(t)} />
@@ -106,16 +92,11 @@
 					>{t}</text
 				>
 			{/each}
-			{#each monthStarts as d, m (m)}
+			{#each starts as d, m (m)}
 				<text class="tick" x={x(d + 15)} y={height - 6} text-anchor="middle">{MONTHS[m]}</text>
 			{/each}
 			{#each series as s (s.name)}
-				<path
-					d={path(s.values, x, y)}
-					stroke={s.color}
-					stroke-width={s.minor ? 1.5 : 2}
-					fill="none"
-				/>
+				<path d={path(s.values)} stroke={s.color} stroke-width={s.minor ? 1.5 : 2} fill="none" />
 			{/each}
 			{#if selected >= 0 && selected < days}
 				<line class="selected" x1={x(selected)} x2={x(selected)} y1={M.t} y2={height - M.b} />
@@ -140,7 +121,7 @@
 				style:left="{Math.min(x(hover) + 12, width - 190)}px"
 				style:top="{M.t + 4}px"
 			>
-				<div class="tt-date">{dateLabel(hover)}</div>
+				<div class="tt-date">{dateLabel(year, hover)}</div>
 				{#each series as s (s.name)}
 					<div class="tt-row">
 						<span class="swatch" style:background={s.color}></span>

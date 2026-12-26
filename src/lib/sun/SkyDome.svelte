@@ -4,17 +4,30 @@
 	import { onMount } from 'svelte';
 	import { toHorizon, type Vec3 } from './sun';
 
-	export let latitude: number;
-	export let helix: Vec3[] = [];
-	export let dayPath: Vec3[] = [];
-	export let analemma: Vec3[] = [];
-	export let sun: Vec3 | null = null;
-	/** Index into `analemma` of the selected day. */
-	export let analemmaIndex = -1;
-	/** View yaw: 180 looks south, 0 looks north. */
-	export let yaw = 205;
-	/** View elevation above the horizon plane, degrees. */
-	export let pitch = 22;
+	interface Props {
+		latitude: number;
+		helix?: Vec3[];
+		dayPath?: Vec3[];
+		analemma?: Vec3[];
+		sun?: Vec3 | null;
+		/** Index into `analemma` of the selected day. */
+		analemmaIndex?: number;
+		/** View yaw: 180 looks south, 0 looks north. */
+		yaw?: number;
+		/** View elevation above the horizon plane, degrees. */
+		pitch?: number;
+	}
+
+	let {
+		latitude,
+		helix = [],
+		dayPath = [],
+		analemma = [],
+		sun = null,
+		analemmaIndex = -1,
+		yaw = $bindable(205),
+		pitch = $bindable(22)
+	}: Props = $props();
 
 	const COLORS = {
 		helix: '#3987e5',
@@ -29,8 +42,8 @@
 
 	let canvas: HTMLCanvasElement;
 	let wrap: HTMLDivElement;
-	let width = 600;
-	let height = 440;
+	let width = $state(600);
+	let height = $state(440);
 	let drag: { x: number; y: number; yaw: number; pitch: number } | null = null;
 
 	const D = Math.PI / 180;
@@ -230,25 +243,23 @@
 		return () => ro.disconnect();
 	});
 
-	$: if (canvas) {
-		void [width, height, yaw, pitch, latitude, helix, dayPath, analemma, sun, analemmaIndex];
-		draw();
-	}
+	// Redraws whenever anything `draw` reads changes: the size, the view or the paths.
+	$effect(draw);
 </script>
 
 <!-- role="application": a drag/arrow-key view control, which Svelte's lint doesn't count as interactive -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
 	class="dome"
 	bind:this={wrap}
 	tabindex="0"
 	role="application"
 	aria-label="3D view of the sky dome with the sun's paths. Drag or use the arrow keys to rotate."
-	on:pointerdown={onPointerDown}
-	on:pointermove={onPointerMove}
-	on:pointerup={() => (drag = null)}
-	on:pointercancel={() => (drag = null)}
-	on:keydown={onKeyDown}
+	onpointerdown={onPointerDown}
+	onpointermove={onPointerMove}
+	onpointerup={() => (drag = null)}
+	onpointercancel={() => (drag = null)}
+	onkeydown={onKeyDown}
 >
 	<canvas bind:this={canvas} style:width="{width}px" style:height="{height}px"></canvas>
 </div>

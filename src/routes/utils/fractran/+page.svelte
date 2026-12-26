@@ -17,6 +17,7 @@
 		type Machine,
 		type Preset
 	} from '#lib/fractran/fractran.ts';
+	import UtilPage from '#lib/UtilPage.svelte';
 
 	/** Steps per animation frame while running: large enough to be fast, small enough to stay responsive. */
 	const STEPS_PER_FRAME = 50_000;
@@ -160,12 +161,7 @@
 	reset();
 </script>
 
-<svelte:head>
-	<title>FRACTRAN — ellewsen.no</title>
-</svelte:head>
-
-<section class="fractran">
-	<div class="section-label">// fractran</div>
+<UtilPage name="fractran" title="FRACTRAN">
 	<p class="intro">
 		<a href="https://en.wikipedia.org/wiki/FRACTRAN">FRACTRAN</a> is John Conway's programming
 		language with nothing but fractions. Start with a number n. On each step, multiply n by the
@@ -279,23 +275,15 @@
 				{/if}{textMode ? toText(shownOutputs) : shownOutputs.join(', ')}</pre>
 		</div>
 	{/if}
-</section>
+</UtilPage>
 
 <style>
-	.fractran {
-		padding: 56px 0;
-	}
 	.intro {
-		color: var(--muted);
-		font-size: 13px;
 		max-width: 680px;
 		line-height: 1.6;
 	}
 	.intro strong {
 		color: var(--text);
-	}
-	.card {
-		margin-bottom: 16px;
 	}
 	.presets,
 	.controls {

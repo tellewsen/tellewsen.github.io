@@ -2,11 +2,15 @@
 	// KaTeX renders at prerender time, so the page ships plain HTML + CSS.
 	import katex from 'katex';
 
-	export let tex: string;
-	/** Display (block) math instead of inline. */
-	export let d = false;
+	interface Props {
+		tex: string;
+		/** Display (block) math instead of inline. */
+		d?: boolean;
+	}
 
-	$: html = katex.renderToString(tex, { displayMode: d, throwOnError: true });
+	let { tex, d = false }: Props = $props();
+
+	const html = $derived(katex.renderToString(tex, { displayMode: d, throwOnError: true }));
 </script>
 
 {#if d}

@@ -1,9 +1,9 @@
-import type { Line, Output } from './commands.ts';
+import { error, plain, type Output } from './output.ts';
 
 // Left out of `help` and tab completion on purpose.
 
-const say = (...lines: string[]): Output => ({ lines: lines.map((text): Line => [{ text }]) });
-const fail = (text: string): Output => ({ lines: [[{ text, kind: 'error' }]] });
+const say = (...lines: string[]): Output => ({ lines: lines.map(plain) });
+const fail = (text: string): Output => ({ lines: [error(text)] });
 const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
 const SYNODIC_MONTH = 29.530588;

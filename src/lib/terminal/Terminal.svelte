@@ -2,14 +2,16 @@
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import type { Post } from '#lib/posts.ts';
-	import { complete, execute, PROFILE, type Output } from './commands.ts';
+	import { complete, execute } from './commands.ts';
+	import { muted, type Output } from './output.ts';
+	import { PROFILE, PROFILE_FILE } from './profile.ts';
 
 	let { posts }: { posts: Post[] } = $props();
 
 	type Entry = Output & { id: number; input: string };
 
 	let nextId = 1;
-	let entries = $state.raw<Entry[]>([{ id: 0, input: 'cat profile.json', lines: PROFILE }]);
+	let entries = $state.raw<Entry[]>([{ id: 0, input: `cat ${PROFILE_FILE}`, lines: PROFILE }]);
 	let input = $state('');
 	let copiedId = $state<number | null>(null);
 	let running = $state(false);
@@ -59,7 +61,7 @@
 			if (result.input === input && !result.options.length) return;
 			event.preventDefault();
 			if (result.input === input) {
-				print(input, { lines: [[{ text: result.options.join('  '), kind: 'muted' }]] });
+				print(input, { lines: [muted(result.options.join('  '))] });
 			}
 			input = result.input;
 		} else if (event.key === 'l' && event.ctrlKey) {

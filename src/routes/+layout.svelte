@@ -1,11 +1,14 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Nav from '#lib/Nav.svelte';
 	import '../app.css';
+
+	let { children }: { children: Snippet } = $props();
 </script>
 
 <div class="shell">
 	<Nav />
-	<slot />
+	{@render children()}
 	<footer>
 		<div class="footer-left">
 			<span>ellewsen.no</span> — built for speed, not spectacle

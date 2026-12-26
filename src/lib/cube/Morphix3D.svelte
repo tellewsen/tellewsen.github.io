@@ -3,7 +3,6 @@
 	// clipped, transformed div. Drag to rotate the view; click a piece to
 	// select it. With `only`, draws just that slot's piece, centred and
 	// static, as a thumbnail.
-	import { createEventDispatcher } from 'svelte';
 	import type { CubieCube } from './cubie';
 	import {
 		type Vec,
@@ -16,22 +15,40 @@
 		cross,
 		unit
 	} from './geometry';
+	import { dragRotation } from './dragRotate';
 	import { piecePolygons, type Polygon } from './morphix';
 
-	export let cube: CubieCube;
-	/** CSS colour per tetrahedron face. */
-	export let colors: string[];
-	export let editable = true;
-	export let selected: number | null = null;
-	export let highlight: number[] = [];
-	export let rx = -15;
-	export let ry = 0;
-	export let only: number | null = null;
-	/** Pixels per unit (a 3x3 cell is one unit). */
-	export let px = 40;
-	export let size = 320;
+	interface Props {
+		cube: CubieCube;
+		/** CSS colour per tetrahedron face. */
+		colors: string[];
+		editable?: boolean;
+		selected?: number | null;
+		highlight?: number[];
+		rx?: number;
+		ry?: number;
+		/** Draw only this slot's piece, as a static thumbnail. */
+		only?: number | null;
+		/** Pixels per unit (a 3x3 cell is one unit). */
+		px?: number;
+		size?: number;
+		/** Called with the slot of a clicked piece. */
+		onselect?: (slot: number) => void;
+	}
 
-	const dispatch = createEventDispatcher<{ select: number }>();
+	let {
+		cube,
+		colors,
+		editable = true,
+		selected = null,
+		highlight = [],
+		rx = $bindable(-15),
+		ry = $bindable(0),
+		only = null,
+		px = 40,
+		size = 320,
+		onselect
+	}: Props = $props();
 
 	const LIGHT = unit([0.35, 0.8, 0.5]);
 	const GAP = 0.95; // pieces shrunk a little so their edges show
@@ -132,36 +149,20 @@
 		return faces;
 	}
 
-	$: faces = buildFaces(cube, selected, colors, only, px);
+	let faces = $derived(buildFaces(cube, selected, colors, only, px));
 
-	let dragStart: { x: number; y: number; rx: number; ry: number } | null = null;
-	let dragged = false;
+	const drag = dragRotation(
+		() => ({ rx, ry }),
+		(rotation) => ({ rx, ry } = rotation)
+	);
 
 	function onPointerDown(e: PointerEvent) {
-		if (only !== null) return;
-		dragStart = { x: e.clientX, y: e.clientY, rx, ry };
-		dragged = false;
-		window.addEventListener('pointermove', onPointerMove);
-		window.addEventListener('pointerup', onPointerUp, { once: true });
-	}
-
-	function onPointerMove(e: PointerEvent) {
-		if (!dragStart) return;
-		const dx = e.clientX - dragStart.x;
-		const dy = e.clientY - dragStart.y;
-		if (Math.abs(dx) + Math.abs(dy) > 4) dragged = true;
-		ry = dragStart.ry + dx * 0.5;
-		rx = Math.max(-90, Math.min(90, dragStart.rx - dy * 0.5));
-	}
-
-	function onPointerUp() {
-		dragStart = null;
-		window.removeEventListener('pointermove', onPointerMove);
+		if (only === null) drag.start(e);
 	}
 
 	function onFaceClick(slot: number) {
-		if (dragged || !editable) return;
-		dispatch('select', slot);
+		if (drag.dragged || !editable) return;
+		onselect?.(slot);
 	}
 </script>
 
@@ -170,7 +171,7 @@
 	class:thumb={only !== null}
 	style:width="{size}px"
 	style:height="{size}px"
-	on:pointerdown={onPointerDown}
+	onpointerdown={onPointerDown}
 	role="presentation"
 >
 	<div class="puzzle" style="transform: rotateX({rx}deg) rotateY({ry}deg)">
@@ -191,7 +192,7 @@
 				data-slot={f.slot}
 				tabindex="-1"
 				aria-hidden="true"
-				on:click={() => onFaceClick(f.slot)}
+				onclick={() => onFaceClick(f.slot)}
 			>
 				{#if f.label}
 					<span class="face-letter" style:left="{f.label.x}px" style:top="{f.label.y}px"

@@ -133,6 +133,48 @@ button:hover {
 	padding: 0 24px;
 }
 
+/*
+ * Utility pages (UtilPage.svelte). :where() keeps these at the weight of a
+ * single class, so a page's own scoped rules always win.
+ */
+.util-page {
+	padding: 56px 0;
+}
+
+:where(.util-page) .card {
+	margin-bottom: 16px;
+}
+
+:where(.util-page) .intro {
+	color: var(--muted);
+	font-size: 13px;
+	max-width: 640px;
+}
+
+:where(.util-page) .hint {
+	color: var(--muted);
+	font-size: 13px;
+}
+
+:where(.util-page) .error {
+	color: var(--accent3);
+}
+
+:where(.util-page) summary {
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--bright);
+}
+
+:where(.util-page) .rules-list {
+	margin: 10px 0 0;
+	padding-left: 18px;
+	font-size: 13px;
+	color: var(--muted);
+	line-height: 1.5;
+}
+
 /* Section label: // name ─────── */
 .section-label {
 	font-size: 11px;

@@ -4,11 +4,15 @@
 	import { onDestroy } from 'svelte';
 	import { MOVE_NAMES } from './cubie';
 
-	export let moves: number[];
-	export let step = 0;
-	export let describe: (move: number) => string;
+	interface Props {
+		moves: number[];
+		step?: number;
+		describe: (move: number) => string;
+	}
 
-	let playTimer: ReturnType<typeof setInterval> | null = null;
+	let { moves, step = $bindable(0), describe }: Props = $props();
+
+	let playTimer: ReturnType<typeof setInterval> | null = $state(null);
 
 	function goTo(n: number) {
 		step = Math.max(0, Math.min(moves.length, n));
@@ -39,7 +43,7 @@
 				class="move"
 				class:move-done={i < step}
 				class:move-next={i === step}
-				on:click={() => goTo(i + 1)}>{MOVE_NAMES[m]}</button
+				onclick={() => goTo(i + 1)}>{MOVE_NAMES[m]}</button
 			>
 		{/each}
 	</div>
@@ -52,13 +56,13 @@
 		{/if}
 	</p>
 	<div class="row">
-		<button type="button" class="btn btn-secondary" on:click={() => goTo(0)}>⏮</button>
-		<button type="button" class="btn btn-secondary" on:click={() => goTo(step - 1)}>◀ Back</button>
-		<button type="button" class="btn btn-secondary" on:click={togglePlay}
+		<button type="button" class="btn btn-secondary" onclick={() => goTo(0)}>⏮</button>
+		<button type="button" class="btn btn-secondary" onclick={() => goTo(step - 1)}>◀ Back</button>
+		<button type="button" class="btn btn-secondary" onclick={togglePlay}
 			>{playTimer ? 'Pause' : 'Play'}</button
 		>
-		<button type="button" class="btn btn-secondary" on:click={() => goTo(step + 1)}>Next ▶</button>
-		<button type="button" class="btn btn-secondary" on:click={() => goTo(moves.length)}>⏭</button>
+		<button type="button" class="btn btn-secondary" onclick={() => goTo(step + 1)}>Next ▶</button>
+		<button type="button" class="btn btn-secondary" onclick={() => goTo(moves.length)}>⏭</button>
 	</div>
 {/if}
 

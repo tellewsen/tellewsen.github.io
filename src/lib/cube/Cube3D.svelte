@@ -1,54 +1,48 @@
 <script lang="ts">
 	// CSS-3D view of a 3x3 from its 54 facelets. Drag to rotate the view;
 	// click a sticker to paint it (the parent decides what that means).
-	import { createEventDispatcher } from 'svelte';
 	import { FACES } from './cubie';
+	import { dragRotation } from './dragRotate';
 	import { isCenter, type Facelets } from './facelet';
 
-	export let facelets: Facelets;
-	export let colors: string[];
-	export let colorNames: string[];
-	export let editable = true;
-	/** Facelets to mark, e.g. the stickers of a piece that can't exist. */
-	export let highlight: number[] = [];
-	export let rx = -25;
-	export let ry = -35;
+	interface Props {
+		facelets: Facelets;
+		colors: string[];
+		colorNames: string[];
+		editable?: boolean;
+		/** Facelets to mark, e.g. the stickers of a piece that can't exist. */
+		highlight?: number[];
+		rx?: number;
+		ry?: number;
+		/** Called with the facelet index of a clicked, paintable sticker. */
+		onpaint?: (index: number) => void;
+	}
 
-	const dispatch = createEventDispatcher<{ paint: number }>();
+	let {
+		facelets,
+		colors,
+		colorNames,
+		editable = true,
+		highlight = [],
+		rx = $bindable(-25),
+		ry = $bindable(-35),
+		onpaint
+	}: Props = $props();
 
 	const FACE_LABELS = ['Up', 'Right', 'Front', 'Down', 'Left', 'Back'];
 
-	let dragStart: { x: number; y: number; rx: number; ry: number } | null = null;
-	let dragged = false;
-
-	function onPointerDown(e: PointerEvent) {
-		dragStart = { x: e.clientX, y: e.clientY, rx, ry };
-		dragged = false;
-		window.addEventListener('pointermove', onPointerMove);
-		window.addEventListener('pointerup', onPointerUp, { once: true });
-	}
-
-	function onPointerMove(e: PointerEvent) {
-		if (!dragStart) return;
-		const dx = e.clientX - dragStart.x;
-		const dy = e.clientY - dragStart.y;
-		if (Math.abs(dx) + Math.abs(dy) > 4) dragged = true;
-		ry = dragStart.ry + dx * 0.5;
-		rx = Math.max(-90, Math.min(90, dragStart.rx - dy * 0.5));
-	}
-
-	function onPointerUp() {
-		dragStart = null;
-		window.removeEventListener('pointermove', onPointerMove);
-	}
+	const drag = dragRotation(
+		() => ({ rx, ry }),
+		(rotation) => ({ rx, ry } = rotation)
+	);
 
 	function onStickerClick(index: number) {
-		if (dragged || !editable || isCenter(index)) return;
-		dispatch('paint', index);
+		if (drag.dragged || !editable || isCenter(index)) return;
+		onpaint?.(index);
 	}
 </script>
 
-<div class="scene" on:pointerdown={onPointerDown} role="presentation">
+<div class="scene" onpointerdown={drag.start} role="presentation">
 	<div class="cube" style="transform: rotateX({rx}deg) rotateY({ry}deg)">
 		{#each FACES as face, f}
 			<div class="face face-{face}">
@@ -65,7 +59,7 @@
 						aria-label="{FACE_LABELS[f]} face, sticker {k + 1}, {c === null
 							? 'unpainted'
 							: colorNames[c]}"
-						on:click={() => onStickerClick(i)}
+						onclick={() => onStickerClick(i)}
 					>
 						{#if isCenter(i)}<span class="face-letter">{face}</span>{/if}
 					</button>

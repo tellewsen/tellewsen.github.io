@@ -7,7 +7,6 @@ export type RangeResult = {
 	firstUsable: string;
 	lastUsable: string;
 	usableCount?: number;
-	error?: string;
 };
 
 // IPv4 helpers

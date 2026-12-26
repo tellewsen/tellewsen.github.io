@@ -15,6 +15,8 @@
 	import YearChart from '#lib/sun/YearChart.svelte';
 	import AnalemmaChart from '#lib/sun/AnalemmaChart.svelte';
 	import Derivation from '#lib/sun/Derivation.svelte';
+	import { hhmm, hoursMinutes, mmss } from '#lib/sun/format.ts';
+	import UtilPage from '#lib/UtilPage.svelte';
 
 	const COLORS = { helix: '#3987e5', day: '#d95926', analemma: '#199e70' };
 
@@ -27,30 +29,89 @@
 		{ name: 'North Pole', latitude: 90, longitude: 0, tz: 0 }
 	];
 
-	let latitude = 59.91;
-	let longitude = 10.75;
+	const DAY_MS = 86_400_000;
+
+	let latitude = $state(59.91);
+	let longitude = $state(10.75);
 	/** Clock offset from UT, hours (standard time; no daylight saving). */
-	let tz = 1;
-	let year = new Date().getUTCFullYear();
-	let day = Math.floor((Date.now() - Date.UTC(year, 0, 1)) / 86_400_000);
+	let tz = $state(1);
+	let year = $state(new Date().getUTCFullYear());
 	/** Clock time, minutes after local midnight. */
-	let minutes = 12 * 60;
-	let obliquity = EARTH.obliquity;
-	let eccentricity = EARTH.eccentricity;
-	let showHelix = true;
-	let showDay = true;
-	let showAnalemma = true;
+	let minutes = $state(12 * 60);
+	let obliquity = $state(EARTH.obliquity);
+	let eccentricity = $state(EARTH.eccentricity);
+	let showHelix = $state(true);
+	let showDay = $state(true);
+	let showAnalemma = $state(true);
 
-	$: daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86_400_000;
-	$: if (day > daysInYear - 1) day = daysInYear - 1;
+	// The date and turn sliders hold what was picked; `day` and `turns` are
+	// those values kept inside the chosen year, which may be a day shorter.
+	let pickedDay = $state(
+		Math.floor((Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 1)) / DAY_MS)
+	);
+	let pickedTurns = $state(365);
+
+	const daysInYear = $derived((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / DAY_MS);
+	/** Day of the year, 0 = 1 January. */
+	const day = $derived(Math.min(pickedDay, daysInYear - 1));
 	/** Turns of the year helix; equal to the number of days for the real sky. */
-	let turns = 365;
-	$: if (turns > daysInYear) turns = daysInYear;
+	const turns = $derived(Math.min(pickedTurns, daysInYear));
 
-	$: lat = clamp(Number(latitude) || 0, -90, 90);
-	$: lon = clamp(Number(longitude) || 0, -180, 180);
-	$: obs = { latitude: lat, longitude: lon };
-	$: orbit = { obliquity: Number(obliquity), eccentricity: Number(eccentricity) } as Orbit;
+	const lat = $derived(clamp(Number(latitude) || 0, -90, 90));
+	const lon = $derived(clamp(Number(longitude) || 0, -180, 180));
+	const obs = $derived({ latitude: lat, longitude: lon });
+	const orbit = $derived<Orbit>({
+		obliquity: Number(obliquity),
+		eccentricity: Number(eccentricity)
+	});
+
+	// The year as a helix: the orbit advances over the year while the sky
+	// spins `turns` times. With turns = days in the year this is the real sky.
+	const helix = $derived.by((): Vec3[] => {
+		const steps = turns * 72;
+		const n0 = daysSinceJ2000(instant(0, 0));
+		const pts: Vec3[] = [];
+		for (let k = 0; k <= steps; k++) {
+			const s = k / steps;
+			const st = sunState(n0 + s * daysInYear, orbit);
+			const clock = (s * turns * 24) % 24;
+			pts.push(toHorizon(hourAngle(clock - tz, lon, st.eot), st.delta, lat));
+		}
+		return pts;
+	});
+
+	const dayPath = $derived(
+		Array.from({ length: 145 }, (_, k) => sunPosition(instant(day, k * 10), obs, orbit).vec)
+	);
+	const yearAtClock = $derived(
+		Array.from({ length: daysInYear }, (_, d) => sunPosition(instant(d, minutes), obs, orbit))
+	);
+	const analemma = $derived(yearAtClock.map((p) => p.vec));
+	const now = $derived(sunPosition(instant(day, minutes), obs, orbit));
+	const length = $derived(dayLength(lat, now.delta));
+	const solarNoon = $derived(12 * 60 + tz * 60 - lon * 4 - now.eot);
+
+	const delta = $derived(yearAtClock.map((p) => p.delta));
+	const eotSeries = $derived([
+		{ name: 'Equation of time', color: COLORS.helix, values: yearAtClock.map((p) => p.eot) },
+		{
+			name: 'Eccentricity part (L − λ)',
+			color: COLORS.day,
+			values: yearAtClock.map((p) => p.eotEccentricity),
+			minor: true
+		},
+		{
+			name: 'Tilt part (λ − α)',
+			color: COLORS.analemma,
+			values: yearAtClock.map((p) => p.eotObliquity),
+			minor: true
+		}
+	]);
+
+	const dateText = $derived(
+		instant(day, 0).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+	);
+	const tzText = $derived(`UTC${tz >= 0 ? '+' : '−'}${Math.abs(tz)}`);
 
 	function clamp(v: number, lo: number, hi: number) {
 		return Math.max(lo, Math.min(hi, v));
@@ -71,81 +132,9 @@
 		obliquity = EARTH.obliquity;
 		eccentricity = EARTH.eccentricity;
 	}
-
-	// The year as a helix: the orbit advances over the year while the sky
-	// spins `turns` times. With turns = days in the year this is the real sky.
-	$: helix = ((): Vec3[] => {
-		const steps = turns * 72;
-		const n0 = daysSinceJ2000(instant(0, 0));
-		const pts: Vec3[] = [];
-		for (let k = 0; k <= steps; k++) {
-			const s = k / steps;
-			const st = sunState(n0 + s * daysInYear, orbit);
-			const clock = (s * turns * 24) % 24;
-			pts.push(toHorizon(hourAngle(clock - tz, lon, st.eot), st.delta, lat));
-		}
-		return pts;
-	})();
-
-	$: dayPath = Array.from(
-		{ length: 145 },
-		(_, k) => sunPosition(instant(day, k * 10), obs, orbit).vec
-	);
-	$: yearAtClock = Array.from({ length: daysInYear }, (_, d) =>
-		sunPosition(instant(d, minutes), obs, orbit)
-	);
-	$: analemma = yearAtClock.map((p) => p.vec);
-	$: now = sunPosition(instant(day, minutes), obs, orbit);
-	$: length = dayLength(lat, now.delta);
-	$: solarNoon = 12 * 60 + tz * 60 - lon * 4 - now.eot;
-
-	$: delta = yearAtClock.map((p) => p.delta);
-	$: eotSeries = [
-		{ name: 'Equation of time', color: COLORS.helix, values: yearAtClock.map((p) => p.eot) },
-		{
-			name: 'Eccentricity part (L − λ)',
-			color: COLORS.day,
-			values: yearAtClock.map((p) => p.eotEccentricity),
-			minor: true
-		},
-		{
-			name: 'Tilt part (λ − α)',
-			color: COLORS.analemma,
-			values: yearAtClock.map((p) => p.eotObliquity),
-			minor: true
-		}
-	];
-
-	function hhmm(min: number): string {
-		const m = ((Math.round(min) % 1440) + 1440) % 1440;
-		return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-	}
-
-	function mmss(min: number): string {
-		const s = Math.round(Math.abs(min) * 60);
-		return `${min < 0 ? '−' : '+'}${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-	}
-
-	function hoursMinutes(h: number): string {
-		const m = Math.round(h * 60);
-		return `${Math.floor(m / 60)} h ${m % 60} min`;
-	}
-
-	$: dateText = instant(day, 0).toLocaleDateString('en-GB', {
-		day: 'numeric',
-		month: 'long',
-		timeZone: 'UTC'
-	});
-	$: tzText = `UTC${tz >= 0 ? '+' : '−'}${Math.abs(tz)}`;
 </script>
 
-<svelte:head>
-	<title>Sun path — ellewsen.no</title>
-</svelte:head>
-
-<section class="sun">
-	<div class="section-label">// utils / sun</div>
-
+<UtilPage name="sun" title="Sun path">
 	<p class="intro">
 		The path of the sun across your sky through a day and a year. Each day the sun moves along a
 		circle, and over a year those circles join into a helix that winds up and down between the
@@ -160,7 +149,7 @@
 					type="button"
 					class="chip"
 					class:on={lat === p.latitude && lon === p.longitude}
-					on:click={() => pickPlace(p)}>{p.name}</button
+					onclick={() => pickPlace(p)}>{p.name}</button
 				>
 			{/each}
 		</div>
@@ -184,7 +173,7 @@
 		</div>
 		<label class="slider">
 			<span>Date <b>{dateText}</b></span>
-			<input type="range" min="0" max={daysInYear - 1} step="1" bind:value={day} />
+			<input type="range" min="0" max={daysInYear - 1} step="1" bind:value={pickedDay} />
 		</label>
 		<label class="slider">
 			<span>Clock time <b>{hhmm(minutes)}</b> {tzText}</span>
@@ -263,7 +252,7 @@
 	<div class="card what-if">
 		<div class="what-if-head">
 			<span>What if? Change the orbit</span>
-			<button type="button" on:click={resetOrbit}>Reset to Earth</button>
+			<button type="button" onclick={resetOrbit}>Reset to Earth</button>
 		</div>
 		<label class="slider">
 			<span>Axial tilt ε <b>{Number(obliquity).toFixed(2)}°</b></span>
@@ -278,7 +267,7 @@
 				>Helix turns per year <b>{turns}</b>
 				{turns === daysInYear ? '(real: one per day)' : '(spaced out to show the spiral)'}</span
 			>
-			<input type="range" min="4" max={daysInYear} step="1" bind:value={turns} />
+			<input type="range" min="4" max={daysInYear} step="1" bind:value={pickedTurns} />
 		</label>
 	</div>
 
@@ -289,7 +278,7 @@
 			selected={day}
 			label="Declination δ (°): sin δ = sin ε sin λ"
 			format={(v) => `${v.toFixed(2)}°`}
-			on:pick={(e) => (day = e.detail)}
+			onpick={(d) => (pickedDay = d)}
 		/>
 	</div>
 	<div class="card" id="eot-chart">
@@ -299,7 +288,7 @@
 			selected={day}
 			label="Equation of time (min): sundial ahead of clock"
 			format={mmss}
-			on:pick={(e) => (day = e.detail)}
+			onpick={(d) => (pickedDay = d)}
 		/>
 	</div>
 	<div class="card">
@@ -309,26 +298,18 @@
 			{year}
 			selected={day}
 			color={COLORS.analemma}
-			on:pick={(e) => (day = e.detail)}
+			onpick={(d) => (pickedDay = d)}
 		/>
 	</div>
 
 	<div class="card">
 		<Derivation />
 	</div>
-</section>
+</UtilPage>
 
 <style>
-	.sun {
-		padding: 56px 0;
-	}
 	.intro {
-		color: var(--muted);
-		font-size: 13px;
 		max-width: 680px;
-	}
-	.card {
-		margin-bottom: 16px;
 	}
 	.places {
 		display: flex;

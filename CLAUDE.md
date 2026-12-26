@@ -24,10 +24,11 @@ publishing, and stops if either fails. Nothing else enforces formatting (no
 pre-commit hook, no CI), so run `pnpm format` before committing or deploy
 will refuse. Deploy only after the latest commit is pushed.
 
-Test suite: Vitest, covering src/lib/tenk/, src/lib/cube/, src/lib/sun/,
-src/lib/fractran/ and src/lib/terminal/ (pure logic) plus component tests for the terminal, /utils/tenk,
-/utils/cube, /utils/mastermorphix, /utils/sun and /utils/fractran. No tests exist yet for other
-routes/components.
+Test suite: Vitest, covering the pure logic in src/lib/ (tenk, cube, sun,
+fractran, terminal, tools, dice) plus component tests for the terminal and
+every page under /utils except qr and bmi (canvas only). The small tool pages
+share `src/routes/utils/tools.test.ts`; the yatzy page test mocks the WASM
+engine. No tests exist yet for the home page, the posts or the nav.
 
 ## Architecture
 
@@ -35,17 +36,27 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
 
 ### Routing & pages
 
-- `src/routes/+layout.svelte` — top-level layout with `<Nav>` and `<slot />`
+- `src/routes/+layout.svelte` — top-level layout with `<Nav>` and the page
 - `src/routes/+page.svelte` — home page. Its terminal is `src/lib/terminal/`:
   `commands.ts` is the command table (pure: input in, `Output` data out) and
-  `Terminal.svelte` renders it. Heavy imports (moment, qrcode) are loaded only
-  when a command needs them. `easterEggs.ts` holds hidden commands, kept out of
+  `Terminal.svelte` renders it. `output.ts` holds the `Output` types and line
+  builders, `profile.ts` the opening profile, `sunCommand.ts` the `sun`
+  command. A command throws `UsageError` to have its usage line printed, and
+  declares `complete` to offer Tab completions; `ALIASES` maps `cd` to `open`.
+  Heavy imports (qrcode, the fnr tables) are loaded only when a command needs them. `easterEggs.ts` holds hidden commands, kept out of
   `help` and tab completion on purpose. `+page.server.ts` inlines the post list.
-- `src/routes/posts/` — blog section; `src/lib/posts.ts` auto-discovers all post subdirectories
+- `src/routes/posts/` — blog section. Posts live in the `(post)` route group, whose
+  `+layout.svelte` draws the title, date and `<article>` frame; `src/lib/posts.ts`
+  auto-discovers them
 - `src/routes/utils/` — small browser-based utility tools (b64, bmi, cidr, fnr, jwt, qr, uuid).
   The index and the terminal both list `src/lib/utils.ts`, so add new utilities
-  there. Logic shared with the terminal is in `src/lib/tools/`
-- `src/routes/utils/yatzy/` — optimal-play Yatzy solver. Vendored (copied, not shared via package) from `optimal-yatzy/gui/src/` — pure game-state/match logic plus a WASM build of the C++ solver engine, baked with a pre-solved DP table. Solo mode only. Re-copy `src/lib/yatzy/` manually if the source engine or logic changes; there's no automated sync.
+  there. Their logic is in `src/lib/tools/` (pure, shared with the terminal);
+  pages only hold UI state. Every page under /utils wraps its content in
+  `src/lib/UtilPage.svelte` (tab title, section label), which also turns on the
+  shared `.util-page` rules in `app.css` (`.intro`, `.hint`, `.error`, `.card`
+  spacing, `summary`, `.rules-list`). Those sit in `:where()`, so a page's
+  scoped styles override them
+- `src/routes/utils/yatzy/` — optimal-play Yatzy solver. Vendored (copied, not shared via package) from `optimal-yatzy/gui/src/` — pure game-state/match logic plus a WASM build of the C++ solver engine, baked with a pre-solved DP table. Solo mode only. The page asks the engine through `src/lib/latestOnly.ts`, so queries never overlap and an answer for dice that have since changed is dropped. Dice and move buttons (`src/lib/dice/`) are shared with tenk. Re-copy `src/lib/yatzy/` manually if the source engine or logic changes; there's no automated sync.
 - `src/routes/utils/tenk/` — optimal-play "10,000" (Terning 10 000 / Cows)
   solver. Unlike yatzy, this is a native TypeScript port (see
   `src/lib/tenk/`) solved live in-browser — no WASM/precompute, since the
@@ -57,7 +68,10 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
   Kociemba's two-phase algorithm running in a Web Worker
   (`solver.worker.ts`, tables built on load in ~0.6s). `src/lib/cube/` is
   layered so shape mods (e.g. the Mastermorphix) only need a new input
-  layer: `cubie.ts` models the mechanism (incl. center orientation `ct`,
+  layer. `solveSession.svelte.ts` (solver lifecycle, request in flight,
+  solution being stepped through), `SolvePanel.svelte`, `ViewControls.svelte`
+  and `dragRotate.ts` are the page plumbing shared with the Mastermorphix.
+  `cubie.ts` models the mechanism (incl. center orientation `ct`,
   used only with the solver's `centers` option), `facelet.ts` is the 3x3 sticker layer,
   `coord.ts` + `solver.ts` are the search. `cubie.test.ts` checks the move
   tables against an independent geometric sticker-rotation model.
@@ -70,8 +84,8 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
   into reachable 3x3 candidates; `solver.ts` with `centers: true` also solves
   center orientation (the 2-colour "edges" on the puzzle are 3x3 centers).
   Entry is by picking from `slotOptions` thumbnails (`Morphix3D` with
-  `only`). `solverClient.ts` (worker wrapper) and `SolutionSteps.svelte`
-  are shared with the cube page. UI text uses puzzle-holder names: tip,
+  `only`). Positions go to the worker by `postMessage`, so both pages keep
+  them in `$state.raw`: a deep `$state` proxy can't be cloned. UI text uses puzzle-holder names: tip,
   face center, edge (2-colour), side piece (1-colour) — see `KIND_NAMES`.
 - `src/routes/utils/sun/` — sun path through the day and year (daily circles,
   the yearly helix, the analemma) for a chosen latitude/longitude, with the
@@ -79,7 +93,7 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
   orbit + tilt + horizon rotation; its `§n` comments match the sections in
   `Derivation.svelte`). Maths is rendered with KaTeX (`Tex.svelte`) at
   prerender time. `SkyDome.svelte` is a hand-rolled canvas 3D view; the charts
-  are plain SVG. `horizons.test.ts` checks the model against
+  are plain SVG, with their axis and date maths in `chart.ts`. `horizons.test.ts` checks the model against
   `horizons.fixture.json`, sun positions fetched once from the JPL Horizons
   API (query recorded in the file); the page's §8 quotes the measured errors,
   so update both if the model changes.
@@ -95,18 +109,26 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
 
 ### Blog post pattern
 
-Each post lives in `src/routes/posts/YYYYMMDD/`:
+Each post lives in `src/routes/posts/(post)/YYYYMMDD/` and is served at
+`/posts/YYYYMMDD`:
 
-- `+page.js` — exports a `load()` that returns `{ metadata: { title, date } }` (date as ISO string). This is how the post index discovers and sorts posts.
-- `+page.svelte` — imports `Timestamp` from `#lib/Timestamp.svelte`, renders `data.metadata.title` and `data.metadata.date`.
+- `+page.js` — exports a `load()` that returns `{ metadata: { title, date, summary? } }` (date as ISO string). This is how the post index discovers and sorts posts.
+- `+page.svelte` — the body only: no script, no `<article>`, no heading.
+  `(post)/+layout.svelte` reads the metadata from `page.data` and renders the
+  title, the `Timestamp` and the tab title around it.
 
 `loadPosts` in `src/lib/posts.ts` (used by the post index and the home page terminal) uses `import.meta.glob` to discover all posts dynamically and sorts them by date descending.
 
 ### Shared components (`src/lib/`)
 
 - `Nav.svelte` — site navigation bar
-- `Timestamp.svelte` — formats ISO date strings (uses `moment`)
+- `Timestamp.svelte` — shows an ISO date in the reader's locale and time zone
 - `FnrGenerator.svelte` — Norwegian FNR (personnummer) generator widget, used by the `/utils/fnr` page
+- `UtilPage.svelte` — shell for every page under `/utils`
+
+Components are Svelte 5 runes throughout (`$props`, `$state`, `$derived`,
+callback props such as `onpick` instead of dispatched events). Prefer
+`$derived` to an `$effect` that copies state.
 
 ### Static assets
 
