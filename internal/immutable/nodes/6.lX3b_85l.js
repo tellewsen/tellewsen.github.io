@@ -1,0 +1,4 @@
+import{L as e,V as t,Z as n,_t as r,a as i,gt as a,it as o,ot as s,q as c,st as l,t as u,tt as d,vt as f,yt as p,z as m}from"../chunks/2gBRieiw.js";import"../chunks/BfzIs0Lv.js";import{t as h}from"../chunks/BqZc-Ljk.js";import{t as g}from"../chunks/CbZpwr4_.js";var _=t(`<article><h1> </h1> <small><!></small> <hr/> <p>The site got a <a href="/utils/qr">QR code generator</a> yesterday. However, pretty much everyone
+		wants to stuff a logo or something in their codes, so now you can do that here as well. At the moment
+		it's quite stupid, so if you upload something with transparent parts you're going to get something
+		ugly.</p></article>`);function v(t,g){r(g,!1);let v=u(g,`data`,8);i();var y=_(),b=o(y),x=s(b,!0),S=l(b,2),C=o(S);h(C,{get iso(){return c(v()),n(()=>v().metadata.date)}}),p(S),f(4),p(y),d(()=>e(x,(c(v()),n(()=>v().metadata.title)))),m(t,y),a()}export{v as component,g as universal};

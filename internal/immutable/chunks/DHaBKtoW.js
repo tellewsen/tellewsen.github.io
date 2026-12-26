@@ -1,0 +1,1 @@
+import{t as e}from"./Cy1V09fx.js";function t(t){for(t=t.replace(/-/g,`+`).replace(/_/g,`/`);t.length%4!=0;)t+=`=`;return e(t)}function n(e){let n=e.trim().split(`.`);if(n.length!==3)throw Error(`Invalid JWT format (must have 3 parts)`);try{return{header:JSON.parse(t(n[0])),payload:JSON.parse(t(n[1]))}}catch(e){throw Error(`Failed to decode JWT: `+e.message)}}export{n as t};
