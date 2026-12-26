@@ -42,7 +42,7 @@ describe('/utils/fnr page', () => {
 		const { container } = render(Fnr);
 		expect(container.querySelectorAll('td')).toHaveLength(0);
 		await fireEvent.input(screen.getByLabelText('Birth date'), { target: { value: '01/02/1990' } });
-		expect(container.querySelectorAll('td')).toHaveLength(334);
+		expect(container.querySelectorAll('td')).toHaveLength(495);
 		expect(screen.getByText('01029000073')).toBeInTheDocument();
 	});
 

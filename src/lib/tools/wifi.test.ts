@@ -13,4 +13,15 @@ describe('wifiQrPayload', () => {
 			'WIFI:T:nopass;S:cafe;P:;H:true;;'
 		);
 	});
+
+	it('escapes the characters the format reserves', () => {
+		expect(
+			wifiQrPayload({
+				ssid: 'Tom; Jerry',
+				password: 'a:b,c"d\\e',
+				encryption: 'WPA',
+				hidden: false
+			})
+		).toBe('WIFI:T:WPA;S:Tom\\; Jerry;P:a\\:b\\,c\\"d\\\\e;;');
+	});
 });
