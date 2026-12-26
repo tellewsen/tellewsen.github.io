@@ -24,8 +24,8 @@ publishing, and stops if either fails. Nothing else enforces formatting (no
 pre-commit hook, no CI), so run `pnpm format` before committing or deploy
 will refuse. Deploy only after the latest commit is pushed.
 
-Test suite: Vitest, covering src/lib/tenk/, src/lib/cube/, src/lib/sun/ and
-src/lib/fractran/ (pure logic) plus component tests for /utils/tenk,
+Test suite: Vitest, covering src/lib/tenk/, src/lib/cube/, src/lib/sun/,
+src/lib/fractran/ and src/lib/terminal/ (pure logic) plus component tests for the terminal, /utils/tenk,
 /utils/cube, /utils/mastermorphix, /utils/sun and /utils/fractran. No tests exist yet for other
 routes/components.
 
@@ -36,9 +36,14 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
 ### Routing & pages
 
 - `src/routes/+layout.svelte` — top-level layout with `<Nav>` and `<slot />`
-- `src/routes/+page.svelte` — home page
-- `src/routes/posts/` — blog section; `+page.ts` auto-discovers all post subdirectories
-- `src/routes/utils/` — small browser-based utility tools (b64, bmi, cidr, fnr, jwt, qr, uuid)
+- `src/routes/+page.svelte` — home page. Its terminal is `src/lib/terminal/`:
+  `commands.ts` is the command table (pure: input in, `Output` data out) and
+  `Terminal.svelte` renders it. Heavy imports (moment, qrcode) are loaded only
+  when a command needs them. `+page.server.ts` inlines the post list.
+- `src/routes/posts/` — blog section; `src/lib/posts.ts` auto-discovers all post subdirectories
+- `src/routes/utils/` — small browser-based utility tools (b64, bmi, cidr, fnr, jwt, qr, uuid).
+  The index and the terminal both list `src/lib/utils.ts`, so add new utilities
+  there. Logic shared with the terminal is in `src/lib/tools/`
 - `src/routes/utils/yatzy/` — optimal-play Yatzy solver. Vendored (copied, not shared via package) from `optimal-yatzy/gui/src/` — pure game-state/match logic plus a WASM build of the C++ solver engine, baked with a pre-solved DP table. Solo mode only. Re-copy `src/lib/yatzy/` manually if the source engine or logic changes; there's no automated sync.
 - `src/routes/utils/tenk/` — optimal-play "10,000" (Terning 10 000 / Cows)
   solver. Unlike yatzy, this is a native TypeScript port (see
@@ -94,7 +99,7 @@ Each post lives in `src/routes/posts/YYYYMMDD/`:
 - `+page.js` — exports a `load()` that returns `{ metadata: { title, date } }` (date as ISO string). This is how the post index discovers and sorts posts.
 - `+page.svelte` — imports `Timestamp` from `#lib/Timestamp.svelte`, renders `data.metadata.title` and `data.metadata.date`.
 
-The post index (`src/routes/posts/+page.ts`) uses `import.meta.glob('./*/+page.js')` to discover all posts dynamically and sorts them by date descending.
+`loadPosts` in `src/lib/posts.ts` (used by the post index and the home page terminal) uses `import.meta.glob` to discover all posts dynamically and sorts them by date descending.
 
 ### Shared components (`src/lib/`)
 

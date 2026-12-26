@@ -1,3 +1,9 @@
+<script lang="ts">
+	import Terminal from '#lib/terminal/Terminal.svelte';
+
+	let { data } = $props();
+</script>
+
 <svelte:head>
 	<title>Andreas Ellewsen</title>
 </svelte:head>
@@ -16,61 +22,7 @@
 	</div>
 </section>
 
-<!-- Terminal block -->
-<div class="terminal fade-in">
-	<div class="terminal-bar">
-		<div class="terminal-dot dot-red"></div>
-		<div class="terminal-dot dot-yellow"></div>
-		<div class="terminal-dot dot-green"></div>
-		<span class="terminal-title">ellewsen.no — about.sh</span>
-	</div>
-	<div class="terminal-body">
-		<div class="t-line">
-			<span class="t-prompt">$ </span>
-			<span class="t-cmd">cat</span>&nbsp;<span class="t-val">profile.json</span>
-		</div>
-		<span class="t-blank"></span>
-		<span class="t-out">{'{'}</span>
-		<span class="t-out"
-			>&nbsp;&nbsp;<span class="t-key">"name"</span>:
-			<span class="t-string">"Andreas Ellewsen"</span>,</span
-		>
-		<span class="t-out"
-			>&nbsp;&nbsp;<span class="t-key">"education"</span>:
-			<span class="t-string">"MSc Astronomy, University of Oslo (2018)"</span>,</span
-		>
-		<span class="t-out"
-			>&nbsp;&nbsp;<span class="t-key">"current"</span>:
-			<span class="t-string"
-				>"Software Developer @ <a class="t-link" href="https://itera.com" target="_blank">Itera</a
-				>"</span
-			>,</span
-		>
-		<span class="t-out"
-			>&nbsp;&nbsp;<span class="t-key">"prev"</span>:
-			<span class="t-string"
-				>"5+ years @ <a class="t-link" href="https://uio.no" target="_blank">University of Oslo</a
-				>"</span
-			>,</span
-		>
-		<span class="t-out"
-			>&nbsp;&nbsp;<span class="t-key">"stack"</span>: [<span class="t-string">"Python"</span>,
-			<span class="t-string">"React"</span>, <span class="t-string">"Svelte"</span>],</span
-		>
-		<span class="t-out"
-			>&nbsp;&nbsp;<span class="t-key">"interests"</span>: [<span class="t-string"
-				>"backend arch"</span
-			>, <span class="t-string">"API design"</span>,
-			<span class="t-string">"video games"</span>]</span
-		>
-		<span class="t-out">{'}'}</span>
-		<span class="t-blank"></span>
-		<div class="t-line">
-			<span class="t-prompt">$ </span>
-			<span class="cursor"></span>
-		</div>
-	</div>
-</div>
+<Terminal posts={data.posts} />
 
 <!-- About -->
 <section class="about">
@@ -169,116 +121,6 @@
 		display: flex;
 		gap: 12px;
 		flex-wrap: wrap;
-	}
-
-	/* Terminal */
-	.terminal {
-		margin: 56px 0;
-		background: var(--bg2);
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		overflow: hidden;
-	}
-
-	.terminal-bar {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		padding: 10px 16px;
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-	}
-
-	.terminal-dot {
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-	}
-
-	.dot-red {
-		background: #f78166;
-	}
-	.dot-yellow {
-		background: #e3b341;
-	}
-	.dot-green {
-		background: var(--accent);
-	}
-
-	.terminal-title {
-		margin-left: 6px;
-		font-size: 11px;
-		color: var(--muted);
-		letter-spacing: 0.04em;
-	}
-
-	.terminal-body {
-		padding: 24px 28px;
-		font-size: 13px;
-		line-height: 1.9;
-	}
-
-	.t-line {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-	}
-	.t-prompt {
-		color: var(--accent);
-		user-select: none;
-		white-space: pre;
-	}
-	.t-cmd {
-		color: var(--bright);
-	}
-	.t-val {
-		color: var(--accent3);
-	}
-	.t-out {
-		color: var(--text);
-		display: block;
-		margin: 2px 0;
-	}
-	.t-blank {
-		display: block;
-		height: 10px;
-	}
-	.t-key {
-		color: var(--accent2);
-	}
-	.t-string {
-		color: var(--accent3);
-	}
-
-	.t-link {
-		color: var(--accent2);
-		text-decoration: none;
-		border-bottom: 1px solid transparent;
-		transition: border-color 0.15s;
-	}
-
-	.t-link:hover {
-		border-color: var(--accent2);
-	}
-
-	.cursor {
-		display: inline-block;
-		width: 8px;
-		height: 14px;
-		background: var(--accent);
-		margin-left: 2px;
-		vertical-align: baseline;
-		animation: blink 1.1s step-end infinite;
-	}
-
-	@keyframes blink {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: 0;
-		}
 	}
 
 	/* About */

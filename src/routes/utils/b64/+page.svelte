@@ -1,21 +1,10 @@
 <script lang="ts">
+	import { base64Decode, base64Encode } from '#lib/tools/b64.ts';
+
 	let input: string = '';
 	let output: string = '';
 	let mode: 'encode' | 'decode' = 'encode';
 	let error: string | null = null;
-
-	// Safer UTF-8 encode/decode than raw atob/btoa
-	function base64Encode(str: string): string {
-		const utf8 = new TextEncoder().encode(str);
-		const bin = String.fromCharCode(...utf8);
-		return btoa(bin);
-	}
-
-	function base64Decode(str: string): string {
-		const bin = atob(str);
-		const bytes = Uint8Array.from(bin, (char) => char.charCodeAt(0));
-		return new TextDecoder().decode(bytes);
-	}
 
 	function run() {
 		try {
