@@ -1,0 +1,5 @@
+import{I as e,P as t,ut as n}from"../chunks/CEM_XJyE.js";import"../chunks/VJhx4DfB.js";import{t as r}from"../chunks/CM75uYFY.js";var i=e(`<p>Started doing some boot.dev and OverTheWire's Bandit game lately.</p> <p>I paid for boot.dev. It's a bit expensive, and I don't really care about most of the gamification
+	stuff, but the streak is kind of fun and does make me keep going. It's a good introduction to
+	programming in general, and the intro to new languages is pretty good</p> <p>Bandit is also fun. It's basically: ssh in, run some commands you have to look up, and get the
+	password for the next level. It's a bit more terminal-focused than boot.dev, which is nice. I like
+	that it's more hands-on and less tutorial-y.</p> <p>Anyway, both are good. More terminal reps, less tutorial coma.</p>`,1);function a(e){var r=i();n(6),t(e,r)}export{a as component,r as universal};

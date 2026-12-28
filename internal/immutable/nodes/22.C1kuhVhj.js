@@ -1,0 +1,1 @@
+import{I as e,P as t}from"../chunks/CEM_XJyE.js";import"../chunks/VJhx4DfB.js";import{t as n}from"../chunks/Dk78OPaB.js";var r=e(`<p>The <a href="/utils/cidr">IP Range Calculator</a> from yesterday now supports ipv6.</p>`);function i(e){var n=r();t(e,n)}export{i as component,n as universal};

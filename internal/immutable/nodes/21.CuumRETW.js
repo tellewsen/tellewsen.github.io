@@ -1,0 +1,3 @@
+import{I as e,P as t}from"../chunks/CEM_XJyE.js";import"../chunks/VJhx4DfB.js";import{t as n}from"../chunks/BGUlCO64.js";var r=e(`<p>There is now an <a href="/utils/cidr">IP Range Calculator</a> in the utils section. I need this from
+	time to time, and I always end up on some garbage site with a white background and ads everywhere, so
+	here is a simple one that doesn't give you a migraine.</p>`);function i(e){var n=r();t(e,n)}export{i as component,n as universal};

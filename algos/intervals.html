@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.D93FS75c.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.wNIqSgVQ.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/Dp-LRN7s.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/11.CLpPTyoa.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="Turning a pile of overlapping ranges into a short sorted list that is easy to count and to search."/><!--]--><!----><title>Merging intervals — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/11.Dx7LRudV.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / intervals</div> <!--[0--><h1 class="svelte-12ht9r3">Merging intervals</h1> <p class="summary svelte-12ht9r3">Turning a pile of overlapping ranges into a short sorted list that is easy to count and to search.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>A street is being repaved in stretches, each given as the house numbers it runs from and to. The
+	stretches were planned by different people, so they overlap. How many houses get new paving? And
+	is number 37 one of them?</p> <h2>The obvious way, and why it fails</h2> <p>Tick off every house number in every stretch, then count the ticks. That is fine for a street. The
+	same question comes up with ranges of timestamps or ID numbers, though, where a single range can
+	hold billions of values, and then there are far too many to tick off one by one.</p> <h2>The idea</h2> <p>Sort the ranges by where they start, then go through them once, building a list of merged ranges:</p> <ul><li>if a range starts inside the last merged range, or right after it, stretch that one to cover it;</li> <li>otherwise there is a gap, so it starts a new merged range.</li></ul> <p>Sorting is what makes one pass enough. Every range still to come starts at or after the current
+	one, so nothing later can reach back into a merged range that has already been closed off by a
+	gap.</p> <div class="card demo"><div class="stretches svelte-1gbx0i7"><!--[--><div class="stretch svelte-1gbx0i7"><input inputmode="numeric" value="12" aria-label="Stretch 1 from" class="svelte-1gbx0i7"/> <span>to</span> <input inputmode="numeric" value="30" aria-label="Stretch 1 to" class="svelte-1gbx0i7"/> <!--[0--><button type="button" aria-label="Remove stretch 1" class="svelte-1gbx0i7">×</button><!--]--></div><div class="stretch svelte-1gbx0i7"><input inputmode="numeric" value="3" aria-label="Stretch 2 from" class="svelte-1gbx0i7"/> <span>to</span> <input inputmode="numeric" value="9" aria-label="Stretch 2 to" class="svelte-1gbx0i7"/> <!--[0--><button type="button" aria-label="Remove stretch 2" class="svelte-1gbx0i7">×</button><!--]--></div><div class="stretch svelte-1gbx0i7"><input inputmode="numeric" value="25" aria-label="Stretch 3 from" class="svelte-1gbx0i7"/> <span>to</span> <input inputmode="numeric" value="41" aria-label="Stretch 3 to" class="svelte-1gbx0i7"/> <!--[0--><button type="button" aria-label="Remove stretch 3" class="svelte-1gbx0i7">×</button><!--]--></div><div class="stretch svelte-1gbx0i7"><input inputmode="numeric" value="10" aria-label="Stretch 4 from" class="svelte-1gbx0i7"/> <span>to</span> <input inputmode="numeric" value="11" aria-label="Stretch 4 to" class="svelte-1gbx0i7"/> <!--[0--><button type="button" aria-label="Remove stretch 4" class="svelte-1gbx0i7">×</button><!--]--></div><div class="stretch svelte-1gbx0i7"><input inputmode="numeric" value="60" aria-label="Stretch 5 from" class="svelte-1gbx0i7"/> <span>to</span> <input inputmode="numeric" value="72" aria-label="Stretch 5 to" class="svelte-1gbx0i7"/> <!--[0--><button type="button" aria-label="Remove stretch 5" class="svelte-1gbx0i7">×</button><!--]--></div><div class="stretch svelte-1gbx0i7"><input inputmode="numeric" value="64" aria-label="Stretch 6 from" class="svelte-1gbx0i7"/> <span>to</span> <input inputmode="numeric" value="66" aria-label="Stretch 6 to" class="svelte-1gbx0i7"/> <!--[0--><button type="button" aria-label="Remove stretch 6" class="svelte-1gbx0i7">×</button><!--]--></div><!--]--> <!--[0--><button type="button">+ add a stretch</button><!--]--></div> <!--[1--><svg viewBox="0 0 680 148" role="img" aria-label="The stretches and their union" class="svelte-1gbx0i7"><!--[--><rect class="input svelte-1gbx0i7" x="94.85714285714286" y="10" width="179.14285714285714" height="10" rx="2"></rect><rect class="input svelte-1gbx0i7" x="10" y="26" width="66" height="10" rx="2"></rect><rect class="input svelte-1gbx0i7" x="217.42857142857144" y="42" width="160.28571428571428" height="10" rx="2"></rect><rect class="input svelte-1gbx0i7" x="76" y="58" width="18.857142857142858" height="10" rx="2"></rect><rect class="input svelte-1gbx0i7" x="547.4285714285714" y="74" width="122.57142857142857" height="10" rx="2"></rect><rect class="input svelte-1gbx0i7" x="585.1428571428571" y="90" width="28.285714285714285" height="10" rx="2"></rect><!--]--><!--[--><rect class="merged svelte-1gbx0i7" x="10" y="122" width="367.7142857142857" height="10" rx="2"></rect><rect class="merged svelte-1gbx0i7" x="547.4285714285714" y="122" width="122.57142857142857" height="10" rx="2"></rect><!--]--></svg> <p class="note">Merged: <strong data-testid="merged">3–41, 60–72</strong>. That is <strong data-testid="houses">52</strong> houses.</p> <p class="note ask svelte-1gbx0i7"><label for="house">Is number</label> <input id="house" inputmode="numeric" value="37" class="svelte-1gbx0i7"/> repaved? <!--[0--><strong data-testid="asked">Yes</strong><!--]--></p><!--]--></div> <h2>What you get</h2> <p>The merged list is short, sorted and free of overlaps, which makes the usual questions easy:</p> <ul><li><strong>How many values are covered?</strong> Add up the lengths. Nothing is counted twice.</li> <li><strong>Is this value covered?</strong> Binary search for the range that could hold it. With a thousand
+		merged ranges that is about ten comparisons.</li> <li><strong>What is not covered?</strong> The gaps between one range's end and the next's start.</li></ul> <h2>Details that go wrong</h2> <ul><li>A range can lie completely inside the last merged one, so the new end is the larger of the two
+		ends, not simply the new range's end.</li> <li>With whole numbers and both ends included, the ranges 3–9 and 10–11 leave no gap, so "right
+		after" counts as touching. That is the <code>+ 1</code> in the code. For measurements, or ranges that
+		leave their end out, drop it.</li> <li>The count of a range with both ends included is end minus start, plus one.</li></ul> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#9198A1">/** The whole numbers from `start` to `end`, both included. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> Range</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#FFA657">start</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">end</span><span style="color:#F0F6FC">: </span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * The same numbers as the fewest possible ranges, in order: ranges that</span></span>
+<span class="line"><span style="color:#9198A1"> * overlap or touch are joined.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> merge</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ranges</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Range</span><span style="color:#F0F6FC">[])</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Range</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> merged</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Range</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> sorted</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ranges.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">(([</span><span style="color:#FFA657">start</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">end</span><span style="color:#F0F6FC">]) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> start </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#F0F6FC"> end).</span><span style="color:#D2A8FF">sort</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">a</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> a[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> b[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">]);</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">start</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">end</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">of</span><span style="color:#F0F6FC"> sorted) {</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> last</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> merged.</span><span style="color:#D2A8FF">at</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#9198A1">		// Sorted by start, so a range can only ever reach back into the last one.</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (last </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> start </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#F0F6FC"> last[</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) last[</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(last[</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">], end);</span></span>
+<span class="line"><span style="color:#FF7B72">		else</span><span style="color:#F0F6FC"> merged.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">([start, end]);</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> merged;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** How many different numbers the ranges cover. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> size</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">ranges</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Range</span><span style="color:#F0F6FC">[])</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#D2A8FF"> merge</span><span style="color:#F0F6FC">(ranges).</span><span style="color:#D2A8FF">reduce</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">sum</span><span style="color:#F0F6FC">, [</span><span style="color:#FFA657">start</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">end</span><span style="color:#F0F6FC">]) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> sum </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> end </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> start </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** Whether `n` is in one of the merged ranges, by binary search. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> contains</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">merged</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Range</span><span style="color:#F0F6FC">[], </span><span style="color:#FFA657">n</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> boolean</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> low </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> high </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> merged.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	while</span><span style="color:#F0F6FC"> (low </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#F0F6FC"> high) {</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> mid</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (low </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> high) </span><span style="color:#FF7B72">>></span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">start</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">end</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> merged[mid];</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (n </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> start) high </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> mid </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (n </span><span style="color:#FF7B72">></span><span style="color:#F0F6FC"> end) low </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> mid </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		else</span><span style="color:#FF7B72"> return</span><span style="color:#79C0FF"> true</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#79C0FF"> false</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where I used this, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2025/day/5">2025 day 5</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2025/5.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_14rizzm = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798461303120"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_14rizzm);
+						const app = await import("../internal/immutable/entry/app.D93FS75c.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 11],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

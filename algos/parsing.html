@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.D93FS75c.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.wNIqSgVQ.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/Dp-LRN7s.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/12.EJ93obMC.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="Reading nested input with one function per grammar rule and a cursor that only moves forward."/><!--]--><!----><title>Recursive descent parsing — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/12.N7ImIVXy.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / parsing</div> <!--[0--><h1 class="svelte-12ht9r3">Recursive descent parsing</h1> <p class="summary svelte-12ht9r3">Reading nested input with one function per grammar rule and a cursor that only moves forward.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>Work out the value of a piece of text such as <code>sum(1, max(2, 3), product(4, 5))</code>. The
+	functions can be nested to any depth.</p> <h2>The obvious way, and why it fails</h2> <p>Splitting on commas does not work, because the commas belong to different levels: the first comma
+	above separates arguments of <code>sum</code>, the third separates arguments of <code>max</code>. Finding the matching bracket for each opening one, cutting out the inside and
+	starting again on that does work, but it reads the text over and over, and the bookkeeping gets
+	worse with every new kind of thing the text may contain.</p> <h2>The idea</h2> <p>First say what the text is allowed to look like. Here, two rules cover it:</p> <ul><li>an <em>expression</em> is a number, or a name followed by arguments in brackets;</li> <li>the <em>arguments</em> are one expression, or several with commas between.</li></ul> <p>Then write one function per rule. They share a cursor, a position in the text that only ever moves
+	forward. Each function reads its piece of text starting at the cursor, leaves the cursor just
+	after it, and returns what it read. Where a rule mentions another rule, its function calls the
+	other function.</p> <p>The rules refer to each other in a circle: an expression contains arguments, which are
+	expressions. So do the functions, and that is all the handling nesting needs. When the function
+	for the inner <code>max(2, 3)</code> returns, the one reading <code>sum</code>'s arguments carries
+	on exactly where it was, because the program's own call stack remembered it.</p> <div class="card demo"><div class="controls svelte-1a4e6ot"><label for="expression">Expression</label> <input id="expression" value="sum(1, max(2, 3), product(4, min(5, 6)))" spellcheck="false" autocomplete="off" class="svelte-1a4e6ot"/></div> <!--[1--><p class="answer svelte-1a4e6ot">Value: <strong data-testid="value">24</strong></p> <ul class="tree svelte-1a4e6ot"><!--[-1--><li class="svelte-1a4e6ot"><span class="name svelte-1a4e6ot">sum</span> <span class="value svelte-1a4e6ot">= 24</span> <ul class="svelte-1a4e6ot"><!--[--><!--[0--><li class="svelte-1a4e6ot"><span class="value svelte-1a4e6ot">1</span></li><!--]--><!--[-1--><li class="svelte-1a4e6ot"><span class="name svelte-1a4e6ot">max</span> <span class="value svelte-1a4e6ot">= 3</span> <ul class="svelte-1a4e6ot"><!--[--><!--[0--><li class="svelte-1a4e6ot"><span class="value svelte-1a4e6ot">2</span></li><!--]--><!--[0--><li class="svelte-1a4e6ot"><span class="value svelte-1a4e6ot">3</span></li><!--]--><!--]--></ul></li><!--]--><!--[-1--><li class="svelte-1a4e6ot"><span class="name svelte-1a4e6ot">product</span> <span class="value svelte-1a4e6ot">= 20</span> <ul class="svelte-1a4e6ot"><!--[--><!--[0--><li class="svelte-1a4e6ot"><span class="value svelte-1a4e6ot">4</span></li><!--]--><!--[-1--><li class="svelte-1a4e6ot"><span class="name svelte-1a4e6ot">min</span> <span class="value svelte-1a4e6ot">= 5</span> <ul class="svelte-1a4e6ot"><!--[--><!--[0--><li class="svelte-1a4e6ot"><span class="value svelte-1a4e6ot">5</span></li><!--]--><!--[0--><li class="svelte-1a4e6ot"><span class="value svelte-1a4e6ot">6</span></li><!--]--><!--]--></ul></li><!--]--><!--]--></ul></li><!--]--><!--]--></ul></li><!--]--><!----></ul><!--]--> <p class="note">Functions: sum, product, min, max.</p></div> <h2>Things worth noticing</h2> <ul><li><strong>One look ahead decides.</strong> At the start of an expression, a digit means a number and
+		a letter means a function. The parser never has to back up and try something else.</li> <li><strong>Errors come with a position.</strong> When a function does not find what its rule needs, the
+		cursor is exactly at the trouble. Break the text in the box above to see it.</li> <li><strong>Build a tree, then use it.</strong> The parser could add and multiply as it goes. Returning
+		a tree instead keeps reading and calculating apart, and the same tree can then be evaluated, printed,
+		simplified or checked.</li></ul> <h2>The same shape elsewhere</h2> <p>Binary formats nest in the same way: a packet has a header saying what kind it is, and some kinds
+	contain more packets. The function for a packet reads the header at the cursor and then calls
+	itself for the packets inside, either a stated number of times, or until the cursor reaches a
+	stated position. The file formats for images, archives and network messages are mostly read like
+	this.</p> <p>Arithmetic with <code>+</code> and <code>×</code> needs one rule for each level of precedence: a sum
+	is products with plus signs between, a product is factors with times signs between, a factor is a number
+	or a sum in brackets. Three rules, three functions, and multiplication binds tighter than addition without
+	any special handling.</p> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#9198A1">/** A number, or a function applied to one or more expressions. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> Expression</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#F0F6FC">	{ </span><span style="color:#FFA657">kind</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> 'number'</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">value</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">|</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">kind</span><span style="color:#FF7B72">:</span><span style="color:#A5D6FF"> 'call'</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">name</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">args</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Expression</span><span style="color:#F0F6FC">[] };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> class</span><span style="color:#FFA657"> ParseError</span><span style="color:#FF7B72"> extends</span><span style="color:#79C0FF"> Error</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#9198A1">	/** Index in the text where parsing could not go on. */</span></span>
+<span class="line"><span style="color:#FFA657">	position</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">	constructor</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">message</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">position</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#79C0FF">		super</span><span style="color:#F0F6FC">(message);</span></span>
+<span class="line"><span style="color:#79C0FF">		this</span><span style="color:#F0F6FC">.position </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> position;</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#79C0FF"> FUNCTIONS</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, (</span><span style="color:#FFA657">args</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[]) </span><span style="color:#FF7B72">=></span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#D2A8FF">	sum</span><span style="color:#F0F6FC">: (</span><span style="color:#FFA657">args</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> args.</span><span style="color:#D2A8FF">reduce</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">a</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> a </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> b),</span></span>
+<span class="line"><span style="color:#D2A8FF">	product</span><span style="color:#F0F6FC">: (</span><span style="color:#FFA657">args</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> args.</span><span style="color:#D2A8FF">reduce</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">a</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> a </span><span style="color:#FF7B72">*</span><span style="color:#F0F6FC"> b),</span></span>
+<span class="line"><span style="color:#D2A8FF">	min</span><span style="color:#F0F6FC">: (</span><span style="color:#FFA657">args</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">args),</span></span>
+<span class="line"><span style="color:#D2A8FF">	max</span><span style="color:#F0F6FC">: (</span><span style="color:#FFA657">args</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">args)</span></span>
+<span class="line"><span style="color:#F0F6FC">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * Parses text such as `sum(1, max(2, 3))`. The grammar has two rules, and</span></span>
+<span class="line"><span style="color:#9198A1"> * there is one function for each:</span></span>
+<span class="line"><span style="color:#9198A1"> *</span></span>
+<span class="line"><span style="color:#9198A1"> *   expression = number | name "(" arguments ")"</span></span>
+<span class="line"><span style="color:#9198A1"> *   arguments  = expression { "," expression }</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> parse</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">text</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Expression</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#9198A1">	// The cursor: everything before it has been read.</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> at </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">	/** Reads what `pattern` matches at the cursor, after skipping spaces, or returns null. */</span></span>
+<span class="line"><span style="color:#FF7B72">	function</span><span style="color:#D2A8FF"> take</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">pattern</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> RegExp</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">		while</span><span style="color:#F0F6FC"> (</span><span style="color:#A5D6FF">/</span><span style="color:#79C0FF">\s</span><span style="color:#A5D6FF">/</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">test</span><span style="color:#F0F6FC">(text[at] </span><span style="color:#FF7B72">??</span><span style="color:#A5D6FF"> ''</span><span style="color:#F0F6FC">)) at</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">		pattern.lastIndex </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> at;</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> match</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> pattern.</span><span style="color:#D2A8FF">exec</span><span style="color:#F0F6FC">(text)?.[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (match </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) at </span><span style="color:#FF7B72">+=</span><span style="color:#F0F6FC"> match.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		return</span><span style="color:#F0F6FC"> match;</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">	function</span><span style="color:#D2A8FF"> expression</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Expression</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> number</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> take</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">/-</span><span style="color:#FF7B72">?</span><span style="color:#79C0FF">\d</span><span style="color:#FF7B72">+</span><span style="color:#A5D6FF">(</span><span style="color:#7EE787;font-weight:bold">\.</span><span style="color:#79C0FF">\d</span><span style="color:#FF7B72">+</span><span style="color:#A5D6FF">)</span><span style="color:#FF7B72">?</span><span style="color:#A5D6FF">/</span><span style="color:#FF7B72">y</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (number </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> { kind: </span><span style="color:#A5D6FF">'number'</span><span style="color:#F0F6FC">, value: </span><span style="color:#D2A8FF">Number</span><span style="color:#F0F6FC">(number) };</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> name</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> take</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">/</span><span style="color:#79C0FF">[a-z]</span><span style="color:#FF7B72">+</span><span style="color:#A5D6FF">/</span><span style="color:#FF7B72">y</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (name </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">throw</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> ParseError</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">'expected a number or a function'</span><span style="color:#F0F6FC">, at);</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">Object.</span><span style="color:#D2A8FF">hasOwn</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">FUNCTIONS</span><span style="color:#F0F6FC">, name)) {</span></span>
+<span class="line"><span style="color:#FF7B72">			throw</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> ParseError</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">`unknown function "${</span><span style="color:#F0F6FC">name</span><span style="color:#A5D6FF">}"`</span><span style="color:#F0F6FC">, at </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> name.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">		}</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (</span><span style="color:#D2A8FF">take</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">/</span><span style="color:#7EE787;font-weight:bold">\(</span><span style="color:#A5D6FF">/</span><span style="color:#FF7B72">y</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">throw</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> ParseError</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">'expected "("'</span><span style="color:#F0F6FC">, at);</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> args</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> argumentList</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (</span><span style="color:#D2A8FF">take</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">/</span><span style="color:#7EE787;font-weight:bold">\)</span><span style="color:#A5D6FF">/</span><span style="color:#FF7B72">y</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">throw</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> ParseError</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">'expected ")"'</span><span style="color:#F0F6FC">, at);</span></span>
+<span class="line"><span style="color:#FF7B72">		return</span><span style="color:#F0F6FC"> { kind: </span><span style="color:#A5D6FF">'call'</span><span style="color:#F0F6FC">, name, args };</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">	function</span><span style="color:#D2A8FF"> argumentList</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Expression</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> args</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#D2A8FF">expression</span><span style="color:#F0F6FC">()];</span></span>
+<span class="line"><span style="color:#FF7B72">		while</span><span style="color:#F0F6FC"> (</span><span style="color:#D2A8FF">take</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">/,/</span><span style="color:#FF7B72">y</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">!==</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) args.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(</span><span style="color:#D2A8FF">expression</span><span style="color:#F0F6FC">());</span></span>
+<span class="line"><span style="color:#FF7B72">		return</span><span style="color:#F0F6FC"> args;</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> result</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> expression</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#FF7B72">	if</span><span style="color:#F0F6FC"> (</span><span style="color:#D2A8FF">take</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">/</span><span style="color:#FF7B72">$</span><span style="color:#A5D6FF">/</span><span style="color:#FF7B72">y</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">throw</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> ParseError</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">'expected the end'</span><span style="color:#F0F6FC">, at);</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> result;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** The value of an expression: a second walk down the same tree shape. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> evaluate</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">expression</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Expression</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	if</span><span style="color:#F0F6FC"> (expression.kind </span><span style="color:#FF7B72">===</span><span style="color:#A5D6FF"> 'number'</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> expression.value;</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#79C0FF"> FUNCTIONS</span><span style="color:#F0F6FC">[expression.name](expression.args.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">(evaluate));</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where I used this, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2021/day/16">2021 day 16</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/16/16.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_14rizzm = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798461303120"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_14rizzm);
+						const app = await import("../internal/immutable/entry/app.D93FS75c.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 12],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

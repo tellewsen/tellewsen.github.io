@@ -1,0 +1,3 @@
+import{I as e,P as t}from"../chunks/CEM_XJyE.js";import"../chunks/VJhx4DfB.js";import{t as n}from"../chunks/3NC_MriU.js";var r=e(`<p>The site now has a <a href="/utils/qr">QR code generator</a> in the utils section. It uses the npm
+	package <a href="https://www.npmjs.com/package/qrcode">qrcode</a>. Maybe I'll write my own one at
+	some point just to understand the algorithm.</p>`);function i(e){var n=r();t(e,n)}export{i as component,n as universal};

@@ -10,29 +10,29 @@
 			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
 			rel="stylesheet"
 		/>
-		<link href="../internal/immutable/entry/start.FzjoMa1L.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
 		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
 		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
-		<link href="../internal/immutable/chunks/CgNZdIIZ.js" rel="modulepreload">
-		<link href="../internal/immutable/chunks/BApn3Hip.js" rel="modulepreload">
-		<link href="../internal/immutable/chunks/BP8MqdoA.js" rel="modulepreload">
-		<link href="../internal/immutable/chunks/DAjWBx0X.js" rel="modulepreload">
-		<link href="../internal/immutable/entry/app.CGOBIIDa.js" rel="modulepreload">
-		<link href="../internal/immutable/nodes/0.Cbgqy6Vk.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.D93FS75c.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
 		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
-		<link href="../internal/immutable/chunks/NMHRpKug.js" rel="modulepreload">
-		<link href="../internal/immutable/nodes/2.C-Os2677.js" rel="modulepreload">
-		<link href="../internal/immutable/chunks/BXnJHtqV.js" rel="modulepreload">
-		<link href="../internal/immutable/nodes/18.iim32mC3.js" rel="modulepreload">
-		<link href="../internal/immutable/chunks/Csm1J5to.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/3.Dg2qxGvB.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/oHNGCL5O.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/29.DvlilLeh.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/VJhx4DfB.js" rel="modulepreload">
 		<link href="../internal/immutable/chunks/DFd_tZ1Y.js" rel="modulepreload">
 		<!--1s0wzk1--><!--[0--><!--]--><!----><title>Programs made of fractions — ellewsen.no</title>
 		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
-		<link href="../internal/immutable/assets/18.D6v4543Q.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/29.D6v4543Q.css" rel="stylesheet">
 	</head>
 
 	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s active">~/posts</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><article><!--[0--><h1>Programs made of fractions</h1> <small><time datetime="2026-11-01T10:00:00+01:00">2026-11-01T10:00:00+01:00</time><!----></small> <hr/><!--]--> <!--[--><!--[-1--><!--[--><p>I came across FRACTRAN in Matt Parker's video <a href="https://www.youtube.com/watch?v=zuaVFnj4SWY">FRACTRAN: 14 fractions that produce infinite primes</a>. It's a programming language John Conway invented in 1987, and it seemed very simple and fun, so
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s active">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><article><!--[0--><h1>Programs made of fractions</h1> <small><time datetime="2026-11-01T10:00:00+01:00">2026-11-01T10:00:00+01:00</time><!----></small> <hr/><!--]--> <!--[--><!--[-1--><!--[--><p>I came across FRACTRAN in Matt Parker's video <a href="https://www.youtube.com/watch?v=zuaVFnj4SWY">FRACTRAN: 14 fractions that produce infinite primes</a>. It's a programming language John Conway invented in 1987, and it seemed very simple and fun, so
 	I asked Claude Code to build a <a href="/utils/fractran">page</a> where I could run it.</p> <p>A program is a list of fractions and a starting number n. On each step you multiply n by the first
 	fraction in the list that gives a whole number. If none of them does, the program stops. That's
 	the whole language.</p> <p>The trick is to read n by its prime factors. Each prime is a register, and its exponent is the
@@ -51,22 +51,22 @@
 	leads to the same next step, and a second I would send the program round in a loop. So the page also
 	has a print flag: the output prime's register is printed every time the flag prime shows up in n, while
 	the other registers keep track of where the program is. Written that way, "Itera" becomes 15 fractions
-	and a start value with 660 digits, with the whole message packed inside that one number.</p><!--]--><!--]--><!--]--><!----></article><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+	and a start value with 660 digits, with the whole message packed inside that one number.</p><!--]--><!--]--><!--]--><!----></article><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_1mhgj08 = {
+					__sveltekit_14rizzm = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1798286986313"
+						version: "1798461303120"
 					};
 
 					const element = document.currentScript.parentElement;
 
-					import("../internal/immutable/entry/start.FzjoMa1L.js").then(async (kit) => {
-						kit.init(__sveltekit_1mhgj08);
-						const app = await import("../internal/immutable/entry/app.CGOBIIDa.js");
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_14rizzm);
+						const app = await import("../internal/immutable/entry/app.D93FS75c.js");
 						kit.start(app, element, {
-							node_ids: [0, 2, 18],
+							node_ids: [0, 3, 29],
 							data: [null,null,null],
 							form: null,
 							error: null

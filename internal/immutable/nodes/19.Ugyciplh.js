@@ -1,0 +1,3 @@
+import{I as e,P as t}from"../chunks/CEM_XJyE.js";import"../chunks/VJhx4DfB.js";import{t as n}from"../chunks/BubO1Iy7.js";var r=e(`<p>The <a href="/utils/qr">QR code generator</a> now supports "wifi mode". Basically you input the
+	ssid, password, etc. and you get a qr code you scan to connect to your wifi. I've tried to give us
+	the bare minimum specified in section 7 of the <a href="https://www.wi-fi.org/system/files/WPA3%20Specification%20v3.5.pdf">WPA 3 specification</a>.</p>`);function i(e){var n=r();t(e,n)}export{i as component,n as universal};

@@ -1,0 +1,2 @@
+import{I as e,P as t}from"../chunks/CEM_XJyE.js";import"../chunks/VJhx4DfB.js";import{t as n}from"../chunks/PJs5rF36.js";var r=e(`<p>There is now a <a href="/utils/bmi">BMI calculator</a> in the utils section. I use the formula and
+	thresholds described in the <a href="https://en.wikipedia.org/wiki/Body_mass_index">Wikipedia article</a> for adults.</p>`);function i(e){var n=r();t(e,n)}export{i as component,n as universal};

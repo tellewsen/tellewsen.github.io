@@ -1,0 +1,3 @@
+import{I as e,P as t}from"../chunks/CEM_XJyE.js";import"../chunks/VJhx4DfB.js";import{t as n}from"../chunks/CUrKQtk0.js";var r=e(`<p>The site got a <a href="/utils/qr">QR code generator</a> yesterday. However, pretty much everyone wants
+	to stuff a logo or something in their codes, so now you can do that here as well. At the moment it's
+	quite stupid, so if you upload something with transparent parts you're going to get something ugly.</p>`);function i(e){var n=r();t(e,n)}export{i as component,n as universal};
