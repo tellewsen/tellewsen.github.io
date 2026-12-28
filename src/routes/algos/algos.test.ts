@@ -3,6 +3,16 @@ import { describe, it, expect } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/svelte';
 import { ALGOS } from '#lib/algos.ts';
 import Index from './+page.svelte';
+import Automata from './(algo)/automata/+page.svelte';
+import Brackets from './(algo)/brackets/+page.svelte';
+import Exhaustive from './(algo)/exhaustive/+page.svelte';
+import GridLines from './(algo)/grid-lines/+page.svelte';
+import LargestDigits from './(algo)/largest-digits/+page.svelte';
+import MachinePage from './(algo)/machine/+page.svelte';
+import Median from './(algo)/median/+page.svelte';
+import SlidingWindow from './(algo)/sliding-window/+page.svelte';
+import SortKeys from './(algo)/sort-keys/+page.svelte';
+import SparseGrid from './(algo)/sparse-grid/+page.svelte';
 import Buckets from './(algo)/buckets/+page.svelte';
 import Congruences from './(algo)/congruences/+page.svelte';
 import Cycles from './(algo)/cycles/+page.svelte';
@@ -40,11 +50,10 @@ describe('/algos tag filter', () => {
 	it('narrows the list to one subject and back', async () => {
 		const { container } = render(Index);
 		await fireEvent.click(screen.getByRole('button', { name: 'grids' }));
-		expect(titles(container)).toEqual([
-			'Turning with complex numbers',
-			'Flood fill',
-			'Shortest path with a priority queue'
-		]);
+		const grids = ALGOS.filter((algo) => algo.tags.includes('grids')).map((algo) => algo.title);
+		expect(grids.length).toBeGreaterThan(2);
+		expect(grids.length).toBeLessThan(ALGOS.length);
+		expect(titles(container)).toEqual(grids);
 		expect(screen.getByRole('button', { name: 'grids' })).toHaveAttribute('aria-pressed', 'true');
 		await fireEvent.click(screen.getByRole('button', { name: 'grids' }));
 		expect(titles(container)).toHaveLength(ALGOS.length);
@@ -244,5 +253,177 @@ describe('/algos/parsing page', () => {
 		render(Parsing);
 		await type('Expression', 'sum(1, 2');
 		expect(screen.getByRole('alert').textContent).toBe('sum(1, 2\n        ^ expected ")"');
+	});
+});
+
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+describe('/algos/sliding-window page', () => {
+	it('builds each total from the one before', async () => {
+		render(SlidingWindow);
+		expect(text('sum')).toBe('20,100');
+		expect(text('update')).toContain('= 21,200 + 3,000 − 4,100');
+		expect(text('best')).toBe('6');
+		await fireEvent.input(screen.getByLabelText(/starting on day/), { target: { value: '0' } });
+		expect(text('sum')).toBe('20,100');
+		expect(screen.getByText(/first window has to be added up in full/)).toBeInTheDocument();
+	});
+
+	it('keeps the window on the chart when it gets wider', async () => {
+		render(SlidingWindow);
+		await fireEvent.input(screen.getByLabelText(/starting on day/), { target: { value: '11' } });
+		await fireEvent.input(screen.getByLabelText(/Window of/), { target: { value: '7' } });
+		expect(text('sum')).toBe('46,400');
+		expect(text('best')).toBe('4');
+	});
+});
+
+describe('/algos/largest-digits page', () => {
+	it('marks the digits it keeps', async () => {
+		const { container } = render(LargestDigits);
+		expect(text('largest')).toBe('9650');
+		expect(container.querySelectorAll('.digits .kept')).toHaveLength(4);
+		await type('Digits', '1234');
+		expect(text('largest')).toBe('1234');
+		await type('Digits', '12a4');
+		expect(screen.getByRole('alert')).toBeInTheDocument();
+	});
+});
+
+describe('/algos/sort-keys page', () => {
+	it('lists the rolls best first and takes new ones', async () => {
+		const { container } = render(SortKeys);
+		expect(text('roll-0')).toBe('2 2 2 2 2');
+		expect(text('roll-1')).toBe('3 3 5 5 5');
+		expect(text('roll-2')).toBe('4 4 4 6 6');
+		expect(text('roll-5')).toBe('1 2 3 4 6');
+		await press('Roll five dice');
+		expect(container.querySelectorAll('tbody tr')).toHaveLength(7);
+	});
+});
+
+describe('/algos/median page', () => {
+	it('shows the median beating the mean on distance', () => {
+		render(Median);
+		expect(text('median')).toBe('15');
+		expect(text('mean')).toBe('29.6');
+		expect(text('cost')).toBe('134');
+		expect(screen.getByText(/\(cost 103\)/)).toBeInTheDocument();
+	});
+
+	it('switches to squared distances and rejects bad input', async () => {
+		render(Median);
+		await fireEvent.click(screen.getByLabelText(/long walks cost extra/));
+		expect(text('cost')).toBe('5,682');
+		await type('Houses', '4, 500');
+		expect(screen.getByRole('alert')).toBeInTheDocument();
+	});
+});
+
+describe('/algos/exhaustive page', () => {
+	it('finds the prices and looks at fewer choices with pruning', async () => {
+		render(Exhaustive);
+		expect(text('answer')).toMatch(/ = 310$/);
+		const picked = text('answer')!.split(' = ')[0].split(' + ').map(Number);
+		expect(picked.reduce((a, b) => a + b)).toBe(310);
+		await type('Total', '313');
+		expect(text('answer')).toBe('No prices add up to 313.');
+		expect(text('unpruned')).toBe('4,095');
+		expect(Number(text('pruned')!.replace(',', ''))).toBeLessThan(2000);
+	});
+});
+
+describe('/algos/brackets page', () => {
+	it('says what would finish the text, and where it goes wrong', async () => {
+		render(Brackets);
+		expect(text('verdict')).toContain('add })');
+		await type('Text', '(a[1])');
+		expect(text('verdict')).toContain('Every bracket is closed.');
+		await type('Text', 'f(a[1)]');
+		expect(screen.getByRole('alert').textContent).toBe('f(a[1)]\n     ^ expected ], found )');
+	});
+});
+
+describe('/algos/sparse-grid page', () => {
+	it('gives the same answer however far away the claims are', async () => {
+		const { container } = render(SparseGrid);
+		expect(text('contested')).toBe('8');
+		expect(text('stored')).toBe('51');
+		expect(text('dense')).toBe('98');
+		await fireEvent.input(screen.getByLabelText(/squares from the post/), {
+			target: { value: '9' }
+		});
+		expect(text('offset')).toBe('1,000,000,000');
+		expect(text('contested')).toBe('8');
+		expect(text('stored')).toBe('51');
+		expect(text('dense')).toBe('1,000,000,021,000,000,098');
+		expect(container.querySelectorAll('rect')).toHaveLength(51);
+	});
+});
+
+describe('/algos/grid-lines page', () => {
+	it('finds the pegs on the string and moves its ends', async () => {
+		render(GridLines);
+		expect(text('stride')).toBe('3, -2');
+		expect(text('between')).toBe('3');
+		expect(text('beyond')).toBe('5');
+		await press('Peg 0, 0');
+		await press('Peg 4, 4');
+		expect(text('stride')).toBe('1, 1');
+		expect(text('between')).toBe('5');
+		expect(text('beyond')).toBe('10');
+	});
+});
+
+describe('/algos/automata page', () => {
+	it('settles the wall, and differs when stones are changed in place', async () => {
+		render(Automata);
+		expect(text('mossy')).toBe('173');
+		expect(text('needed')).toBe('8');
+		await press('One night');
+		expect(text('mossy')).toBe('141');
+		await press('Until it settles');
+		expect(text('rounds')).toBe('8');
+		expect(text('mossy')).toBe('118');
+		await fireEvent.click(screen.getByLabelText(/change stones in place/));
+		expect(text('mossy')).not.toBe('118');
+		await press('Start again');
+		expect(text('mossy')).toBe('173');
+	});
+});
+
+describe('/algos/machine page', () => {
+	it('steps and runs the countdown', async () => {
+		render(MachinePage);
+		await press('Step');
+		await press('Step');
+		expect(text('register-a')).toBe('5');
+		expect(text('output')).toBe('5');
+		await press('Run');
+		expect(text('output')).toBe('5, 4, 3, 2, 1');
+		expect(text('status')).toContain('halted, after 16 steps');
+		expect(screen.getByRole('button', { name: 'Step' })).toBeDisabled();
+	});
+
+	it('waits for input and carries on when given it', async () => {
+		render(MachinePage);
+		await press('Multiply');
+		await press('Run');
+		expect(text('status')).toContain('waiting for input');
+		await press('Give');
+		await press('Run');
+		await type('Input', '7');
+		await press('Give');
+		await press('Run');
+		expect(text('output')).toBe('42');
+	});
+
+	it('reports a line it cannot read and recovers', async () => {
+		render(MachinePage);
+		await type('Program', 'set a 1\nhop a');
+		expect(screen.getByRole('alert').textContent).toBe('line 2: unknown instruction "hop"');
+		await press('Fibonacci');
+		await press('Run');
+		expect(text('output')).toBe('1, 1, 2, 3, 5, 8, 13, 21, 34, 55');
 	});
 });

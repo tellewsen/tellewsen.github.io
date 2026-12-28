@@ -34,7 +34,7 @@
 
 	{#if algo?.seenIn.length}
 		<h2>Seen in</h2>
-		<p>Advent of Code puzzles where I used this, with the solution I wrote at the time:</p>
+		<p>Advent of Code puzzles where this came up, with the solution I wrote at the time:</p>
 		<ul class="seen-in">
 			{#each algo.seenIn as puzzle (puzzle.file)}
 				<li>

@@ -110,7 +110,7 @@ describe('algos', () => {
 	});
 
 	it('completes their paths', () => {
-		expect(complete('open algos/b', posts).input).toBe('open algos/buckets ');
+		expect(complete('open algos/bu', posts).input).toBe('open algos/buckets ');
 		expect(complete('ls a', posts).input).toBe('ls algos ');
 	});
 });

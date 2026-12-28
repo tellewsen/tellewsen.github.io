@@ -116,7 +116,7 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
   Tags come from the fixed `TAGS` list, which also sets their order and the
   filter buttons on the index; `seenIn` is sorted oldest first on export.
   An example model built on a technique (`yeast.ts`, `robot.ts`, `terrain.ts`,
-  `shuffle.ts`) sits beside it, and examples must be made up, never a
+  `shuffle.ts`, `moss.ts`, `receipt.ts`, `dicehands.ts`) sits beside it, and examples must be made up, never a
   puzzle's own text or sample input.
   The code is in `src/lib/algos/` (pure, tested). A page shows it with
   `import code from '#lib/algos/x.ts?highlight'` and `{@html code}`: the
