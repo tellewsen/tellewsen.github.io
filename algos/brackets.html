@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.DOh45RCw.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.BhmzjQes.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DDksOyvb.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/7.CB13yDl6.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="Checking that things are closed in the reverse of the order they were opened, and finding the first place they are not."/><!--]--><!----><title>Matching brackets with a stack — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/7.BpfhZdpi.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / brackets</div> <!--[0--><h1 class="svelte-12ht9r3">Matching brackets with a stack</h1> <p class="summary svelte-12ht9r3">Checking that things are closed in the reverse of the order they were opened, and finding the first place they are not.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>A line of text uses three kinds of brackets: <code>( )</code>, <code>[ ]</code> and <code>{ }</code>. Is every bracket closed by the right kind, in the right order? If not, where
+	is the first mistake? And if the line simply stops too early, what would finish it?</p> <h2>The obvious way, and why it fails</h2> <p>Count the brackets: as many <code>(</code> as <code>)</code>, and so on. That accepts <code>([)]</code>, where the counts are right and the order is wrong, and <code>)(</code>, where a bracket closes before anything is open.</p> <p>Another way is to delete matching neighbours, <code>()</code>, <code>[]</code> and <code>{}</code>, over and over until nothing more can be deleted. It gives the right verdict,
+	but it rereads the text once for every level of nesting, and by the time it finds a problem it has
+	thrown away the position.</p> <h2>The idea</h2> <p>The rule that makes brackets nest is that the one opened most recently must be the first one
+	closed. So the only thing to remember is which brackets are open, in the order they were opened.
+	Read the text once, left to right, with a pile:</p> <ul><li>an opening bracket goes on top of the pile;</li> <li>a closing bracket must match the bracket on top of the pile, which then comes off. If it does
+		not match, or the pile is empty, this is the first mistake.</li></ul> <p>At the end, an empty pile means everything was closed. Anything left on it was opened and never
+	closed, and reading the pile from the top down says what is missing, in the order it has to be
+	written.</p> <p>A pile where things go on and come off at the same end is a <em>stack</em>, and "the most recent
+	one first" is exactly what a stack is for.</p> <div class="card demo"><div class="controls svelte-9yacj6"><label for="text">Text</label> <input id="text" value="total(prices[0], {tax: (rate + 1)" spellcheck="false" autocomplete="off" class="svelte-9yacj6"/></div> <!--[0--><p class="verdict good svelte-9yacj6" data-testid="verdict"><!--[0-->Unfinished. To close what is open, add <strong class="svelte-9yacj6">})</strong><!--]--></p><!--]--></div> <h2>The same pile elsewhere</h2> <ul><li><strong>Tags and blocks.</strong> Opening and closing tags in a document, <code>begin</code> and <code>end</code> in a program, quotes inside quotes: put the name on the pile when it opens, and check
+		it when it closes.</li> <li><strong>Undo.</strong> The most recent change is the first to be undone.</li> <li><strong>Function calls.</strong> A program keeps the calls in progress on a stack, which is why
+		a function that calls itself can stand in for one: a <a href="/algos/parsing">recursive descent parser</a> checks nesting with the program's own stack
+		instead of a pile of its own.</li></ul> <p>The difference between the two matters when nesting is deep. The program's stack is small and
+	fixed, and a hundred thousand open brackets will overflow it. A pile you keep yourself is an
+	ordinary list and can grow as long as there is memory.</p> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CLOSER</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Record</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">> </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> { </span><span style="color:#A5D6FF">'('</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">')'</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">'['</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">']'</span><span style="color:#F0F6FC">, </span><span style="color:#A5D6FF">'{'</span><span style="color:#F0F6FC">: </span><span style="color:#A5D6FF">'}'</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> CLOSERS</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Set</span><span style="color:#F0F6FC">(Object.</span><span style="color:#D2A8FF">values</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">CLOSER</span><span style="color:#F0F6FC">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> Check</span><span style="color:#FF7B72"> =</span></span>
+<span class="line"><span style="color:#9198A1">	/** Every bracket is closed, or `missing` is what it takes to close the open ones. */</span></span>
+<span class="line"><span style="color:#FF7B72">	|</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">ok</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> true</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">missing</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> }</span></span>
+<span class="line"><span style="color:#9198A1">	/** The bracket at `position` closes something that is not open. */</span></span>
+<span class="line"><span style="color:#FF7B72">	|</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">ok</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> false</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">position</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">found</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">expected</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * Checks that brackets are closed in the reverse of the order they were</span></span>
+<span class="line"><span style="color:#9198A1"> * opened. The stack holds the brackets still open; only its top can be</span></span>
+<span class="line"><span style="color:#9198A1"> * closed next.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> check</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">text</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Check</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> open</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> position </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; position </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> text.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">; position</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> found</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> text[position];</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (found </span><span style="color:#FF7B72">in</span><span style="color:#79C0FF"> CLOSER</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">			open.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(found);</span></span>
+<span class="line"><span style="color:#F0F6FC">		} </span><span style="color:#FF7B72">else</span><span style="color:#FF7B72"> if</span><span style="color:#F0F6FC"> (</span><span style="color:#79C0FF">CLOSERS</span><span style="color:#F0F6FC">.</span><span style="color:#D2A8FF">has</span><span style="color:#F0F6FC">(found)) {</span></span>
+<span class="line"><span style="color:#FF7B72">			const</span><span style="color:#79C0FF"> expected</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> open.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> ?</span><span style="color:#79C0FF"> CLOSER</span><span style="color:#F0F6FC">[open.</span><span style="color:#D2A8FF">at</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">			if</span><span style="color:#F0F6FC"> (found </span><span style="color:#FF7B72">!==</span><span style="color:#F0F6FC"> expected) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> { ok: </span><span style="color:#79C0FF">false</span><span style="color:#F0F6FC">, position, found, expected };</span></span>
+<span class="line"><span style="color:#F0F6FC">			open.</span><span style="color:#D2A8FF">pop</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#F0F6FC">		}</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#9198A1">	// What is left was opened and never closed: close the newest first.</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">		ok: </span><span style="color:#79C0FF">true</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#F0F6FC">		missing: open</span></span>
+<span class="line"><span style="color:#F0F6FC">			.</span><span style="color:#D2A8FF">reverse</span><span style="color:#F0F6FC">()</span></span>
+<span class="line"><span style="color:#F0F6FC">			.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">bracket</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#79C0FF"> CLOSER</span><span style="color:#F0F6FC">[bracket])</span></span>
+<span class="line"><span style="color:#F0F6FC">			.</span><span style="color:#D2A8FF">join</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">''</span><span style="color:#F0F6FC">)</span></span>
+<span class="line"><span style="color:#F0F6FC">	};</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where this came up, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2021/day/10">2021 day 10</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/10/10.py">my solution</a></li><li><a href="https://adventofcode.com/2022/day/5">2022 day 5</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2022/5.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_dmfejh = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798465745691"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_dmfejh);
+						const app = await import("../internal/immutable/entry/app.DOh45RCw.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 7],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

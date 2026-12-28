@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.DOh45RCw.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.BhmzjQes.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DDksOyvb.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/24.DUSAAaJJ.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="When a grid is mostly empty, huge, or has no known edges, keep a map from coordinates to values instead of rows and columns."/><!--]--><!----><title>Store the points, not the grid — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/24.BtErTLEG.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / sparse-grid</div> <!--[0--><h1 class="svelte-12ht9r3">Store the points, not the grid</h1> <p class="summary svelte-12ht9r3">When a grid is mostly empty, huge, or has no known edges, keep a map from coordinates to values instead of rows and columns.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>Several people have each claimed a rectangle of a large field, measured in whole squares from a
+	corner post. Some claims overlap. How many squares are claimed by more than one person?</p> <h2>The obvious way, and why it fails</h2> <p>Make a grid, rows of columns, with a counter in every square. For each claim, add one to every
+	square it covers. Then count the squares that reached two.</p> <p>It works when the field is small and you know its size beforehand. It goes wrong in three ways. If
+	the claims are far from the corner post, the grid has to span all the empty ground in between. If
+	a claim can lie on the other side of the post, the coordinates go negative and a grid has no row
+	minus three. And if you do not know how far the claims reach until you have read them all, you
+	have to guess a size, and a wrong guess either wastes memory or fails.</p> <h2>The idea</h2> <p>Keep only the squares that have something in them. Use a map from a square's coordinates to its
+	counter, instead of rows and columns. A square nobody has claimed has no entry, and a missing
+	entry reads as zero.</p> <p>The map does not know or care how big the field is, where its edges are, or whether coordinates
+	are negative. What it stores grows with the amount of claimed ground, not with the size of the
+	field.</p> <div class="card demo"><div class="controls svelte-rj3i8c"><label for="offset">Claims start <strong data-testid="offset">0</strong> squares from the post</label> <input id="offset" type="range" min="0" max="9" value="0" class="svelte-rj3i8c"/></div> <svg viewBox="0 0 208 112" role="img" aria-label="The claimed squares" class="svelte-rj3i8c"><!--[--><rect x="0" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="0" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="0" y="48" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="0" y="64" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="16" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="16" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="16" y="48" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="16" y="64" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="32" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="32" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="32" y="48" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="32" y="64" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="48" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="48" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="48" y="48" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="48" y="64" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="64" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="64" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="64" y="48" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="64" y="64" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="48" y="80" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="48" y="96" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="64" y="80" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="64" y="96" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="80" y="48" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="80" y="64" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="80" y="80" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="80" y="96" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="96" y="48" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="96" y="64" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="96" y="80" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="96" y="96" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="112" y="48" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="112" y="64" width="15" height="15" class="svelte-rj3i8c contested"></rect><rect x="112" y="80" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="112" y="96" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="96" y="0" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="96" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="96" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="112" y="0" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="112" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="112" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="128" y="0" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="128" y="16" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="128" y="32" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="128" y="48" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="128" y="64" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="176" y="80" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="176" y="96" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="192" y="80" width="15" height="15" class="svelte-rj3i8c"></rect><rect x="192" y="96" width="15" height="15" class="svelte-rj3i8c"></rect><!--]--></svg> <p class="note"><strong data-testid="contested">8</strong> squares are claimed more than once. The map
+		holds <strong data-testid="stored">51</strong> entries. Rows and columns from
+		the post would need <strong data-testid="dense">98</strong> squares.</p></div> <p>Slide the claims away from the post. The picture, the answer and the size of the map stay exactly
+	the same, while the grid of rows and columns grows past anything that fits in memory.</p> <h2>What you give up</h2> <ul><li><strong>Speed per square.</strong> Looking something up in a map is slower than indexing into a row.
+		When the grid is small and mostly full, rows and columns are simpler and faster.</li> <li><strong>The edges.</strong> A grid knows its own size. With a map you work out the smallest box around
+		the stored squares when you need it, for instance to draw the result.</li> <li><strong>A key.</strong> The map needs each coordinate pair as a single value it can compare. In some
+		languages a pair works directly. In JavaScript two arrays holding the same numbers are still different
+		keys, so the pair is turned into text.</li></ul> <h2>The same idea elsewhere</h2> <ul><li><strong>A set of points</strong> is the map without the counters. Folding a sheet of dots in half,
+		or moving a pattern about, becomes arithmetic on each point, with duplicates merging by themselves.</li> <li><strong>Where two paths cross.</strong> Store every square the first path visits, with the number
+		of steps it took to get there, and look each square of the second path up in it.</li> <li><strong>An endless grid.</strong> If the pattern can grow in any direction, the map just grows with
+		it. All it needs is a rule for what an absent square means, and care if that meaning can change from
+		one round to the next.</li></ul> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#9198A1">/** A rectangle of whole squares: its corner nearest the origin, and its size. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> interface</span><span style="color:#FFA657"> Rect</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FFA657">	x</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">	y</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">	width</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FFA657">	height</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** A square's name in the map. A Map compares arrays by identity, so use text. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#D2A8FF"> at</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">x</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">y</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#A5D6FF"> `${</span><span style="color:#F0F6FC">x</span><span style="color:#A5D6FF">},${</span><span style="color:#F0F6FC">y</span><span style="color:#A5D6FF">}`</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * How many rectangles cover each square. Only squares that are covered get</span></span>
+<span class="line"><span style="color:#9198A1"> * an entry, so where the rectangles are costs nothing, only how big they are.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> coverage</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">rects</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Rect</span><span style="color:#F0F6FC">[])</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Map</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">> {</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> counts</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Map</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">>();</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#F0F6FC"> { </span><span style="color:#79C0FF">x</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">y</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">width</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">height</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">of</span><span style="color:#F0F6FC"> rects) {</span></span>
+<span class="line"><span style="color:#FF7B72">		for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> dx </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; dx </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> width; dx</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">			for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> dy </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; dy </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> height; dy</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">				const</span><span style="color:#79C0FF"> square</span><span style="color:#FF7B72"> =</span><span style="color:#D2A8FF"> at</span><span style="color:#F0F6FC">(x </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> dx, y </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> dy);</span></span>
+<span class="line"><span style="color:#F0F6FC">				counts.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(square, (counts.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(square) </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">			}</span></span>
+<span class="line"><span style="color:#F0F6FC">		}</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> counts;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** The smallest rectangle around everything stored, for when it has to be drawn. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> bounds</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">squares</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Iterable</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">string</span><span style="color:#F0F6FC">>)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Rect</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> minX </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> Infinity</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> minY </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> Infinity</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> maxX </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF">Infinity</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> maxY </span><span style="color:#FF7B72">=</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF">Infinity</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> square</span><span style="color:#FF7B72"> of</span><span style="color:#F0F6FC"> squares) {</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">x</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">y</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> square.</span><span style="color:#D2A8FF">split</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">','</span><span style="color:#F0F6FC">).</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">(Number);</span></span>
+<span class="line"><span style="color:#F0F6FC">		minX </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(minX, x);</span></span>
+<span class="line"><span style="color:#F0F6FC">		minY </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(minY, y);</span></span>
+<span class="line"><span style="color:#F0F6FC">		maxX </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(maxX, x);</span></span>
+<span class="line"><span style="color:#F0F6FC">		maxY </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">max</span><span style="color:#F0F6FC">(maxY, y);</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	if</span><span style="color:#F0F6FC"> (minX </span><span style="color:#FF7B72">===</span><span style="color:#79C0FF"> Infinity</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">return</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> { x: minX, y: minY, width: maxX </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> minX </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">, height: maxY </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> minY </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC"> };</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where this came up, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2018/day/3">2018 day 3</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2018/3.py">my solution</a></li><li><a href="https://adventofcode.com/2019/day/3">2019 day 3</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2019/3/3.py">my solution</a></li><li><a href="https://adventofcode.com/2021/day/5">2021 day 5</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/5/5.py">my solution</a></li><li><a href="https://adventofcode.com/2021/day/13">2021 day 13</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/13/13.py">my solution</a></li><li><a href="https://adventofcode.com/2021/day/20">2021 day 20</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/20/solve.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_dmfejh = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798465745691"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_dmfejh);
+						const app = await import("../internal/immutable/entry/app.DOh45RCw.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 24],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.DOh45RCw.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.BhmzjQes.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DDksOyvb.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/23.9Ze_TnPR.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="Putting things in a complicated order by giving each a short list of values that an ordinary comparison already gets right."/><!--]--><!----><title>Sorting by a key — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/23.wsq68Nrn.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / sort-keys</div> <!--[0--><h1 class="svelte-12ht9r3">Sorting by a key</h1> <p class="summary svelte-12ht9r3">Putting things in a complicated order by giving each a short list of values that an ordinary comparison already gets right.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>Rank some rolls of five dice from best to worst, the way a dice game would: five of a kind beats
+	four of a kind, which beats a full house, then three of a kind, two pairs, one pair, and nothing.
+	Between two rolls of the same kind, the one made of higher dice wins.</p> <h2>The obvious way, and what is wrong with it</h2> <p>Write a function that takes two rolls and says which is better. It starts with a chain of tests
+	for each kind of roll, then a second chain for the tie-breaks, and every case has to be handled in
+	both directions. It is long, and a mistake in it shows up only for particular pairs of rolls, so
+	it is hard to test.</p> <h2>The idea</h2> <p>Do not compare the rolls. Give each roll a <em>key</em>: a short list of plain values, built so
+	that comparing two keys position by position, the way a dictionary compares words, gives the order
+	you want. Then sort by the key with the ordinary comparison.</p> <p>The work goes into choosing the key, and a good one is often surprisingly simple. For the dice:
+	count how many there are of each face, and list the counts largest first.</p> <ul><li>five of a kind is <code>5</code></li> <li>four of a kind is <code>4, 1</code></li> <li>a full house is <code>3, 2</code></li> <li>three of a kind is <code>3, 1, 1</code></li> <li>two pairs is <code>2, 2, 1</code></li> <li>one pair is <code>2, 1, 1, 1</code></li> <li>nothing is <code>1, 1, 1, 1, 1</code></li></ul> <p>Read down the list: the keys are already in order. Nobody had to say that a full house beats three
+	of a kind; it follows from 3, 2 coming after 3, 1, 1. The tie-break is more values on the end of
+	the key: the dice themselves, the most common face first.</p> <div class="card demo"><div class="controls"><button type="button">Roll five dice</button> <span>The ten latest rolls, best first.</span></div> <table class="svelte-e4q958"><thead class="svelte-e4q958"><tr><th scope="col" class="svelte-e4q958">Roll</th><th scope="col" class="svelte-e4q958">Kind</th><th scope="col" class="svelte-e4q958">Key</th></tr></thead><tbody><!--[--><tr><td data-testid="roll-0" class="svelte-e4q958">2 2 2 2 2</td><td class="svelte-e4q958">five of a kind</td><td class="key svelte-e4q958">5, 2, 2, 2, 2, 2</td></tr><tr><td data-testid="roll-1" class="svelte-e4q958">3 3 5 5 5</td><td class="svelte-e4q958">full house</td><td class="key svelte-e4q958">3, 2, 5, 5, 5, 3, 3</td></tr><tr><td data-testid="roll-2" class="svelte-e4q958">4 4 4 6 6</td><td class="svelte-e4q958">full house</td><td class="key svelte-e4q958">3, 2, 4, 4, 4, 6, 6</td></tr><tr><td data-testid="roll-3" class="svelte-e4q958">1 1 6 6 3</td><td class="svelte-e4q958">two pairs</td><td class="key svelte-e4q958">2, 2, 1, 6, 6, 1, 1, 3</td></tr><tr><td data-testid="roll-4" class="svelte-e4q958">6 6 1 2 3</td><td class="svelte-e4q958">one pair</td><td class="key svelte-e4q958">2, 1, 1, 1, 6, 6, 3, 2, 1</td></tr><tr><td data-testid="roll-5" class="svelte-e4q958">1 2 3 4 6</td><td class="svelte-e4q958">nothing</td><td class="key svelte-e4q958">1, 1, 1, 1, 1, 6, 4, 3, 2, 1</td></tr><!--]--></tbody></table></div> <h2>Useful keys</h2> <ul><li><strong>Several things at once.</strong> A league table sorted by points, then goal difference,
+		then goals scored is the key <em>points, difference, goals</em>.</li> <li><strong>Largest first.</strong> Put the negative of a number in the key, and it sorts the other way
+		round while the rest of the key sorts normally.</li> <li><strong>A custom order.</strong> To sort sizes as S, M, L, XL, the key is the position of the size
+		in that list.</li> <li><strong>Numbers inside text.</strong> So that "file 9" comes before "file 10", split the name into
+		its words and numbers and use those as the key.</li></ul> <p>A key is also worked out once per item, where a comparison function runs for every pair the sort
+	looks at. If the key is expensive to work out, that matters.</p> <h2>When a key will not do</h2> <p>A key puts everything on one line: any two items can be compared, and if a comes before b and b
+	before c, then a comes before c. Some orders are not like that. If the rules say only that certain
+	items must come before certain others, with nothing said about the rest, there is no key to find,
+	and the tool is a topological sort instead.</p> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#9198A1">/** Values to compare in turn: the first that differs decides. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> type</span><span style="color:#FFA657"> Key</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (</span><span style="color:#79C0FF">number</span><span style="color:#FF7B72"> |</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">)[];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** Compares two keys the way a dictionary compares words: position by position. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> compareKeys</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">a</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Key</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Key</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; i </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> Math.</span><span style="color:#D2A8FF">min</span><span style="color:#F0F6FC">(a.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">, b.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">); i</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (a[i] </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> b[i]) </span><span style="color:#FF7B72">return</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (a[i] </span><span style="color:#FF7B72">></span><span style="color:#F0F6FC"> b[i]) </span><span style="color:#FF7B72">return</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> a.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> -</span><span style="color:#F0F6FC"> b.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * A sorted copy, lowest key first. The key of each item is worked out once,</span></span>
+<span class="line"><span style="color:#9198A1"> * not on every comparison.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> sortBy</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">T</span><span style="color:#F0F6FC">>(</span><span style="color:#FFA657">items</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> T</span><span style="color:#F0F6FC">[], </span><span style="color:#D2A8FF">key</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">item</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> T</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#FFA657"> Key</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> T</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> items</span></span>
+<span class="line"><span style="color:#F0F6FC">		.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">item</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> ({ item, key: </span><span style="color:#D2A8FF">key</span><span style="color:#F0F6FC">(item) }))</span></span>
+<span class="line"><span style="color:#F0F6FC">		.</span><span style="color:#D2A8FF">sort</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">a</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> compareKeys</span><span style="color:#F0F6FC">(a.key, b.key))</span></span>
+<span class="line"><span style="color:#F0F6FC">		.</span><span style="color:#D2A8FF">map</span><span style="color:#F0F6FC">(({ </span><span style="color:#FFA657">item</span><span style="color:#F0F6FC"> }) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> item);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----> <p>The dice key:</p> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { sortBy, </span><span style="color:#FF7B72">type</span><span style="color:#F0F6FC"> Key } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> './sortkeys.ts'</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * How many of each face a roll has, largest group first: five of a kind is</span></span>
+<span class="line"><span style="color:#9198A1"> * [5], a full house [3, 2], two pairs [2, 2, 1], nothing at all [1, 1, 1, 1, 1].</span></span>
+<span class="line"><span style="color:#9198A1"> * Compared position by position, these come out in order of how good the roll is.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> shape</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">roll</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[])</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> counts</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Map</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">>();</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> die</span><span style="color:#FF7B72"> of</span><span style="color:#F0F6FC"> roll) counts.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(die, (counts.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(die) </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">counts.</span><span style="color:#D2A8FF">values</span><span style="color:#F0F6FC">()].</span><span style="color:#D2A8FF">sort</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">a</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> b </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> a);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * The key a roll is ranked by: its shape, then its dice from the most common</span></span>
+<span class="line"><span style="color:#9198A1"> * face down, highest face first among equals, to split rolls of one shape.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> rank</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">roll</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[])</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Key</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#D2A8FF"> count</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">face</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> roll.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">die</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> die </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> face).</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> dice</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">roll].</span><span style="color:#D2A8FF">sort</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">a</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">b</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> count</span><span style="color:#F0F6FC">(b) </span><span style="color:#FF7B72">-</span><span style="color:#D2A8FF"> count</span><span style="color:#F0F6FC">(a) </span><span style="color:#FF7B72">||</span><span style="color:#F0F6FC"> b </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> a);</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> [</span><span style="color:#FF7B72">...</span><span style="color:#D2A8FF">shape</span><span style="color:#F0F6FC">(roll), </span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">dice];</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** Rolls from best to worst. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> const</span><span style="color:#D2A8FF"> bestFirst</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">rolls</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[][])</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[][] </span><span style="color:#FF7B72">=></span><span style="color:#D2A8FF"> sortBy</span><span style="color:#F0F6FC">(rolls, rank).</span><span style="color:#D2A8FF">reverse</span><span style="color:#F0F6FC">();</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where this came up, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2023/day/7">2023 day 7</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2023/7/main.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_dmfejh = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798465745691"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_dmfejh);
+						const app = await import("../internal/immutable/entry/app.DOh45RCw.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 23],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.DOh45RCw.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.BhmzjQes.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DDksOyvb.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/16.Bo0tZJqO.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="Making the biggest number from some of the digits you are given, in one pass, by throwing out small digits when a bigger one arrives."/><!--]--><!----><title>Keeping the largest digits — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/16.D1rPR_ml.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / largest-digits</div> <!--[0--><h1 class="svelte-12ht9r3">Keeping the largest digits</h1> <p class="summary svelte-12ht9r3">Making the biggest number from some of the digits you are given, in one pass, by throwing out small digits when a bigger one arrives.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>A ticket has a long number printed on it. You may cross out digits, but not reorder them, and must
+	leave exactly four. What is the largest four-digit number you can leave? From 4718293650 the
+	answer is 9650.</p> <h2>The obvious way, and why it fails</h2> <p>Try every way of choosing which four digits to keep. From ten digits that is 210 ways. From a
+	hundred digits, keeping twelve, it is about 10<sup>15</sup>.</p> <p>The other obvious way is to keep the four largest digits. That gives 7896 here, which is worse:
+	the 9 comes late, and everything kept before it is stuck in front of it.</p> <h2>The idea</h2> <p>A number is decided by its first digit before anything else. So a bigger digit further left always
+	wins, whatever follows. That gives a rule for reading the digits once, left to right, keeping a
+	list:</p> <ul><li>When a digit arrives that is bigger than the last one on the list, the last one should never
+		have been kept. Remove it, and look again at the new last one.</li> <li>Then add the new digit to the list.</li></ul> <p>The only limit is the number of digits you can afford to lose, which is the length minus the
+	number to keep. Once those are used up, everything else has to stay. If the digits run out with
+	removals still to spare, the list is too long and in descending order, so the spare ones come off
+	the end.</p> <div class="card demo"><div class="controls svelte-1jzamsu"><label for="digits">Digits</label> <input id="digits" inputmode="numeric" value="4718293650" spellcheck="false" class="svelte-1jzamsu"/> <label for="keep">keep <strong>4</strong></label> <input id="keep" type="range" min="1" max="10" value="4" class="svelte-1jzamsu"/></div> <!--[0--><div class="digits svelte-1jzamsu" aria-hidden="true"><!--[--><span class="svelte-1jzamsu">4</span><span class="svelte-1jzamsu">7</span><span class="svelte-1jzamsu">1</span><span class="svelte-1jzamsu">8</span><span class="svelte-1jzamsu">2</span><span class="svelte-1jzamsu kept">9</span><span class="svelte-1jzamsu">3</span><span class="svelte-1jzamsu kept">6</span><span class="svelte-1jzamsu kept">5</span><span class="svelte-1jzamsu kept">0</span><!--]--></div> <p class="note">Largest: <strong data-testid="largest">9650</strong></p><!--]--></div> <h2>Why one pass is enough</h2> <p>Each digit is added to the list once and removed at most once, so the work grows with the length
+	of the number and not with the number of ways to choose.</p> <p>The list this builds is a stack that is always in descending order while there are removals left,
+	which is why it is called a monotonic stack. The same shape solves other "what is the next bigger
+	thing" questions: for each day, how long until a warmer one; for each building, which one blocks
+	its view.</p> <p>This is a greedy method: it makes the choice that looks best right now and never reconsiders.
+	Greedy methods are fast and often wrong, as keeping the four largest digits was. This one is safe
+	because of the argument above, that no later digit can ever make up for a smaller digit in an
+	earlier place. Without an argument like that, check a greedy answer against trying everything on
+	small cases.</p> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * The largest number that can be made by keeping `keep` of the digits, in</span></span>
+<span class="line"><span style="color:#9198A1"> * their original order.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> largest</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">digits</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">keep</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> spare </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> digits.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> -</span><span style="color:#F0F6FC"> keep;</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> kept</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> digit</span><span style="color:#FF7B72"> of</span><span style="color:#F0F6FC"> digits) {</span></span>
+<span class="line"><span style="color:#9198A1">		// A bigger digit is worth more than any smaller digit in front of it,</span></span>
+<span class="line"><span style="color:#9198A1">		// so throw those out for as long as there are digits to spare.</span></span>
+<span class="line"><span style="color:#FF7B72">		while</span><span style="color:#F0F6FC"> (spare </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> kept.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> kept.</span><span style="color:#D2A8FF">at</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">!</span><span style="color:#FF7B72"> &#x3C;</span><span style="color:#F0F6FC"> digit) {</span></span>
+<span class="line"><span style="color:#F0F6FC">			kept.</span><span style="color:#D2A8FF">pop</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#F0F6FC">			spare</span><span style="color:#FF7B72">--</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">		}</span></span>
+<span class="line"><span style="color:#F0F6FC">		kept.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(digit);</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#9198A1">	// Digits that never rose, such as 9876, leave the spare ones at the end.</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> kept.</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, keep).</span><span style="color:#D2A8FF">join</span><span style="color:#F0F6FC">(</span><span style="color:#A5D6FF">''</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/** The same choice as positions: which of the digits are kept. */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> keptPositions</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">digits</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> string</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">keep</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> spare </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> digits.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> -</span><span style="color:#F0F6FC"> keep;</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> kept</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; i </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> digits.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">; i</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">		while</span><span style="color:#F0F6FC"> (spare </span><span style="color:#FF7B72">></span><span style="color:#79C0FF"> 0</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> kept.</span><span style="color:#79C0FF">length</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> digits[kept.</span><span style="color:#D2A8FF">at</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">-</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> digits[i]) {</span></span>
+<span class="line"><span style="color:#F0F6FC">			kept.</span><span style="color:#D2A8FF">pop</span><span style="color:#F0F6FC">();</span></span>
+<span class="line"><span style="color:#F0F6FC">			spare</span><span style="color:#FF7B72">--</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">		}</span></span>
+<span class="line"><span style="color:#F0F6FC">		kept.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(i);</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> kept.</span><span style="color:#D2A8FF">slice</span><span style="color:#F0F6FC">(</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, keep);</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where this came up, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2025/day/3">2025 day 3</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2025/3.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_dmfejh = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798465745691"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_dmfejh);
+						const app = await import("../internal/immutable/entry/app.DOh45RCw.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 16],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.DOh45RCw.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.BhmzjQes.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DDksOyvb.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/12.DECWsMoS.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="Searching all the ways of making a series of choices, and cutting off the ones that can no longer work."/><!--]--><!----><title>Trying every combination — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/12.D6mpVyir.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / exhaustive</div> <!--[0--><h1 class="svelte-12ht9r3">Trying every combination</h1> <p class="summary svelte-12ht9r3">Searching all the ways of making a series of choices, and cutting off the ones that can no longer work.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>A receipt lists twelve prices. Your share of the bill came to 310, and you no longer remember
+	which things were yours. Which of the prices add up to exactly 310?</p> <h2>The idea</h2> <p>Nothing clever tells you the answer here, so try the possibilities. Each price is either one of
+	yours or it is not, which is a series of twelve yes-or-no choices. Take them in order. After every
+	choice you hold a <em>partial</em> answer: the first few prices decided, the rest still open. From a
+	partial answer there are two ways on, and when every price is decided you check the sum.</p> <p>Drawn out, that is a tree: one partial answer at the top, splitting in two at each level, with a
+	finished answer at the end of every branch. Searching it means walking down one branch to its end,
+	then backing up to the last split and going the other way.</p> <h2>Why it fails, and what saves it</h2> <p>Twelve choices make 4,096 finished answers, which is nothing. Every extra price doubles that:
+	thirty prices make a billion, and sixty would keep a fast computer busy for decades.</p> <p>The saving is that most branches are hopeless long before they end. If the prices picked so far
+	already come to more than 310, nothing added later can fix it, so the whole branch below can be
+	cut off without being looked at. The same goes if all the prices still undecided, added to what is
+	picked, cannot reach 310. This is called <em>pruning</em>, and it is what makes exhaustive search
+	usable.</p> <div class="card demo"><div class="controls svelte-134yrbb"><label for="prices">Prices</label> <input id="prices" value="125, 30, 80, 45, 200, 60, 10, 95, 150, 35, 70, 20" spellcheck="false" class="svelte-134yrbb"/> <label for="total">Total</label> <input id="total" inputmode="numeric" value="310" class="svelte-134yrbb"/></div> <!--[1--><div class="prices svelte-134yrbb" aria-hidden="true"><!--[--><span class="svelte-134yrbb picked">125</span><span class="svelte-134yrbb picked">30</span><span class="svelte-134yrbb picked">80</span><span class="svelte-134yrbb picked">45</span><span class="svelte-134yrbb">200</span><span class="svelte-134yrbb">60</span><span class="svelte-134yrbb picked">10</span><span class="svelte-134yrbb">95</span><span class="svelte-134yrbb">150</span><span class="svelte-134yrbb">35</span><span class="svelte-134yrbb">70</span><span class="svelte-134yrbb picked">20</span><!--]--></div> <p class="note"><!--[0--><strong data-testid="answer">125 + 30 + 80 + 45 + 10 + 20 = 310</strong><!--]--></p> <p class="note">Partial answers looked at: <strong data-testid="pruned">12</strong> with
+			pruning, <strong data-testid="unpruned">228</strong> without.</p><!--]--></div> <p>Change the total to 313, which cannot be made because every price is a multiple of five. Without
+	pruning, every one of the 4,095 partial answers has to be looked at before the search can say no.
+	With pruning it gives up on most branches early and looks at far fewer.</p> <h2>In general</h2> <p>The same search fits anything built up one choice at a time. Only three things change:</p> <ul><li>what a partial answer is;</li> <li>the ways of taking a partial answer one choice further;</li> <li>how to tell that an answer is finished.</li></ul> <p>Choosing one of several symbols for each gap in a row is the same tree with a wider split. Putting
+	things in an order is a tree where each choice uses up one of the things, so each level has one
+	branch fewer than the last. Counting the routes through a maze is a tree where the next choices
+	are the passages not yet walked.</p> <p>Pruning is not a separate step: a dead end is a partial answer with no ways on. The better you can
+	recognise a hopeless partial answer, the less of the tree gets walked. Two habits help:</p> <ul><li><strong>Decide the most constraining things first.</strong> A choice that rules a lot out, made early,
+		cuts the tree near the top where each cut removes the most.</li> <li><strong>Stop at the first answer</strong> if one is enough. The search here hands answers back as
+		it finds them, and the caller decides when to stop.</li></ul> <p>If the same partial state can be reached by many different routes and the question is only how
+	many ways there are, do not walk them all: <a href="/algos/buckets">count them in buckets</a>.</p> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * Depth-first search through everything that can be built one choice at a</span></span>
+<span class="line"><span style="color:#9198A1"> * time. `expand` lists the ways to take a partial answer one choice further;</span></span>
+<span class="line"><span style="color:#9198A1"> * returning none of them is how a dead end is cut off. Finished answers are</span></span>
+<span class="line"><span style="color:#9198A1"> * yielded as they are found, so the caller can stop at the first.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function*</span><span style="color:#D2A8FF"> search</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">S</span><span style="color:#F0F6FC">>(</span></span>
+<span class="line"><span style="color:#FFA657">	start</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> S</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#D2A8FF">	expand</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">partial</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> S</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#FFA657"> Iterable</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">S</span><span style="color:#F0F6FC">>,</span></span>
+<span class="line"><span style="color:#D2A8FF">	isFinished</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> (</span><span style="color:#FFA657">partial</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> S</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#79C0FF"> boolean</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Generator</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">S</span><span style="color:#F0F6FC">> {</span></span>
+<span class="line"><span style="color:#9198A1">	// Newest first: one line of choices is followed to its end before the next.</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> todo</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [start];</span></span>
+<span class="line"><span style="color:#FF7B72">	while</span><span style="color:#F0F6FC"> (todo.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> partial</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> todo.</span><span style="color:#D2A8FF">pop</span><span style="color:#F0F6FC">()</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (</span><span style="color:#D2A8FF">isFinished</span><span style="color:#F0F6FC">(partial)) </span><span style="color:#FF7B72">yield</span><span style="color:#F0F6FC"> partial;</span></span>
+<span class="line"><span style="color:#FF7B72">		else</span><span style="color:#F0F6FC"> todo.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">[</span><span style="color:#FF7B72">...</span><span style="color:#D2A8FF">expand</span><span style="color:#F0F6FC">(partial)].</span><span style="color:#D2A8FF">reverse</span><span style="color:#F0F6FC">());</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----> <p>The receipt, with its two reasons to give up on a branch:</p> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#FF7B72">import</span><span style="color:#F0F6FC"> { search } </span><span style="color:#FF7B72">from</span><span style="color:#A5D6FF"> './exhaustive.ts'</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">interface</span><span style="color:#FFA657"> Picking</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#9198A1">	/** How many of the prices have been decided. */</span></span>
+<span class="line"><span style="color:#FFA657">	decided</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#9198A1">	/** Indexes of the prices picked so far. */</span></span>
+<span class="line"><span style="color:#FFA657">	picked</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[];</span></span>
+<span class="line"><span style="color:#FFA657">	sum</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * Which of the prices add up to exactly `total`? Each price is either in or</span></span>
+<span class="line"><span style="color:#9198A1"> * out, so there are 2ⁿ ways to choose. With `prune`, a choice is dropped as</span></span>
+<span class="line"><span style="color:#9198A1"> * soon as it overshoots or can no longer reach the total. Returns the first</span></span>
+<span class="line"><span style="color:#9198A1"> * answer and how many partial choices were looked at.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> pickPrices</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#FFA657">	prices</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[],</span></span>
+<span class="line"><span style="color:#FFA657">	total</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">,</span></span>
+<span class="line"><span style="color:#FFA657">	prune</span><span style="color:#FF7B72"> =</span><span style="color:#79C0FF"> true</span></span>
+<span class="line"><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> { </span><span style="color:#FFA657">picked</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">|</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">; </span><span style="color:#FFA657">looked</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> } {</span></span>
+<span class="line"><span style="color:#9198A1">	// What the prices from each index onwards add up to.</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> remaining</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#79C0FF"> price</span><span style="color:#FF7B72"> of</span><span style="color:#F0F6FC"> prices.</span><span style="color:#D2A8FF">toReversed</span><span style="color:#F0F6FC">()) remaining.</span><span style="color:#D2A8FF">unshift</span><span style="color:#F0F6FC">(remaining[</span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> price);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> looked </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#D2A8FF"> expand</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ({ </span><span style="color:#FFA657">decided</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">picked</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">sum</span><span style="color:#F0F6FC"> }</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Picking</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Picking</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">		looked</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> price</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> prices[decided];</span></span>
+<span class="line"><span style="color:#FF7B72">		const</span><span style="color:#79C0FF"> options</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> [</span></span>
+<span class="line"><span style="color:#F0F6FC">			{ decided: decided </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">, picked: [</span><span style="color:#FF7B72">...</span><span style="color:#F0F6FC">picked, decided], sum: sum </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> price },</span></span>
+<span class="line"><span style="color:#F0F6FC">			{ decided: decided </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">, picked, sum }</span></span>
+<span class="line"><span style="color:#F0F6FC">		];</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">!</span><span style="color:#F0F6FC">prune) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> options;</span></span>
+<span class="line"><span style="color:#FF7B72">		return</span><span style="color:#F0F6FC"> options.</span><span style="color:#D2A8FF">filter</span><span style="color:#F0F6FC">(</span></span>
+<span class="line"><span style="color:#F0F6FC">			(</span><span style="color:#FFA657">option</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> option.sum </span><span style="color:#FF7B72">&#x3C;=</span><span style="color:#F0F6FC"> total </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> option.sum </span><span style="color:#FF7B72">+</span><span style="color:#F0F6FC"> remaining[option.decided] </span><span style="color:#FF7B72">>=</span><span style="color:#F0F6FC"> total</span></span>
+<span class="line"><span style="color:#F0F6FC">		);</span></span>
+<span class="line"><span style="color:#F0F6FC">	};</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#D2A8FF"> isFinished</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> ({ </span><span style="color:#FFA657">decided</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">sum</span><span style="color:#F0F6FC"> }</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> Picking</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span></span>
+<span class="line"><span style="color:#F0F6FC">		prune </span><span style="color:#FF7B72">?</span><span style="color:#F0F6FC"> sum </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> total </span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> decided </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> prices.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">const</span><span style="color:#F0F6FC"> { </span><span style="color:#79C0FF">picked</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">sum</span><span style="color:#F0F6FC"> } </span><span style="color:#FF7B72">of</span><span style="color:#D2A8FF"> search</span><span style="color:#F0F6FC">({ decided: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC">, picked: [], sum: </span><span style="color:#79C0FF">0</span><span style="color:#F0F6FC"> }, expand, isFinished)) {</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (sum </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> total) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> { picked, looked };</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> { picked: </span><span style="color:#79C0FF">null</span><span style="color:#F0F6FC">, looked };</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where this came up, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2019/day/2">2019 day 2</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2019/2/2.py">my solution</a></li><li><a href="https://adventofcode.com/2019/day/7">2019 day 7</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2019/7/7.py">my solution</a></li><li><a href="https://adventofcode.com/2021/day/12">2021 day 12</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/12/12.py">my solution</a></li><li><a href="https://adventofcode.com/2021/day/17">2021 day 17</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/17/17.py">my solution</a></li><li><a href="https://adventofcode.com/2024/day/7">2024 day 7</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2024/7.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_dmfejh = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798465745691"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_dmfejh);
+						const app = await import("../internal/immutable/entry/app.DOh45RCw.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 12],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

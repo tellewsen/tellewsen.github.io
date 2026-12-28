@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="../favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&family=Syne:wght@400;600;700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<link href="../internal/immutable/entry/start.BYtz-Gia.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/BaNbYf_w.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DrvWIpC3.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/54AXLXLx.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CEM_XJyE.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/C_4bh-e8.js" rel="modulepreload">
+		<link href="../internal/immutable/entry/app.DOh45RCw.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/0.B1GU19vu.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/hePW80VL.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/CDZgKPOH.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/2.BhmzjQes.js" rel="modulepreload">
+		<link href="../internal/immutable/chunks/DDksOyvb.js" rel="modulepreload">
+		<link href="../internal/immutable/nodes/22.DnHTPt_x.js" rel="modulepreload">
+		<!--12ht9r3--><!--[0--><meta name="description" content="Answering a question about every run of neighbouring values by updating the last answer instead of starting over."/><!--]--><!----><title>Sliding windows — ellewsen.no</title>
+		<link href="../internal/immutable/assets/0.C8CiIOzM.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/2.B_kl5pgI.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/katex.B8s-bP02.css" rel="stylesheet">
+		<link href="../internal/immutable/assets/22.wt3LR1LQ.css" rel="stylesheet">
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="shell"><nav class="svelte-fkvc1s"><a href="/" class="nav-logo svelte-fkvc1s">ae<span class="svelte-fkvc1s">.</span></a> <ul class="nav-links svelte-fkvc1s"><li><a href="/" class="svelte-fkvc1s">~/home</a></li> <li><a href="/posts" class="svelte-fkvc1s">~/posts</a></li> <li><a href="/algos" class="svelte-fkvc1s active">~/algos</a></li> <li><a href="/utils" class="svelte-fkvc1s">~/utils</a></li></ul></nav><!----> <!--[--><!--[0--><!--[--><section class="algo svelte-12ht9r3"><div class="section-label">// algos / sliding-window</div> <!--[0--><h1 class="svelte-12ht9r3">Sliding windows</h1> <p class="summary svelte-12ht9r3">Answering a question about every run of neighbouring values by updating the last answer instead of starting over.</p><!--]--> <article><!--[--><!--[-1--><!--[--><h2>The problem</h2> <p>You have the number of steps you walked each day for a year. Which seven days in a row were your
+	most active? That needs the total for every run of seven neighbouring days: days 1 to 7, days 2 to
+	8, days 3 to 9, and so on.</p> <h2>The obvious way, and why it fails</h2> <p>Add up each run of seven from scratch. That is seven additions per run, which is fine. But the
+	work is the number of runs times their width, and for a window of ten thousand readings sliding
+	over ten million, that is a hundred billion additions to produce ten million totals.</p> <h2>The idea</h2> <p>Two neighbouring windows share all but two of their values. Moving the window one place to the
+	right adds one value at the front and drops one at the back, so the new total is the old total,
+	plus the value that came in, minus the value that went out. Two operations per window, however
+	wide the window is.</p> <div class="card demo"><div class="controls svelte-13kt9s6"><label for="width">Window of <strong>3</strong> days</label> <input id="width" type="range" min="1" max="7" value="3" class="svelte-13kt9s6"/> <label for="position">starting on day <strong>3</strong></label> <input id="position" type="range" min="0" max="11" value="2" class="svelte-13kt9s6"/></div> <div class="bars svelte-13kt9s6" aria-hidden="true"><!--[--><span class="svelte-13kt9s6" style="height: 50%;"></span><span class="svelte-13kt9s6 left" style="height: 33.064516129032256%;"></span><span class="svelte-13kt9s6 in" style="height: 79.03225806451613%;"></span><span class="svelte-13kt9s6 in" style="height: 58.87096774193549%;"></span><span class="svelte-13kt9s6 in" style="height: 24.193548387096776%;"></span><span class="svelte-13kt9s6" style="height: 100%;"></span><span class="svelte-13kt9s6" style="height: 70.96774193548387%;"></span><span class="svelte-13kt9s6" style="height: 41.12903225806452%;"></span><span class="svelte-13kt9s6" style="height: 61.29032258064516%;"></span><span class="svelte-13kt9s6" style="height: 82.25806451612904%;"></span><span class="svelte-13kt9s6" style="height: 23.387096774193548%;"></span><span class="svelte-13kt9s6" style="height: 54.03225806451613%;"></span><span class="svelte-13kt9s6" style="height: 73.38709677419355%;"></span><span class="svelte-13kt9s6" style="height: 38.70967741935484%;"></span><!--]--></div> <p class="note">Total: <strong data-testid="sum">20,100</strong> <!--[0--><span data-testid="update">= 21,200 + 3,000 − 4,100</span> (the window before, plus the day that came in, minus the day that dropped out).<!--]--></p> <p class="note">The most active run of 3 starts on day <strong data-testid="best">6</strong>.</p></div> <h2>It is not only sums</h2> <p>The window can carry anything that is cheap to update when one value enters and one leaves. What
+	you carry depends on the question.</p> <ul><li><strong>Are all the values in the window different?</strong> Carry a tally of how often each value
+		occurs in the window. Add one to the tally of the value coming in, take one from the value going out,
+		and remove a value from the tally when its count reaches zero. The window has no repeats exactly when
+		the tally has as many entries as the window is wide.</li> <li><strong>Is this window's total bigger than the last one's?</strong> Nothing needs carrying at all.
+		The two windows share everything except the value that entered and the value that left, so comparing
+		those two values is the whole comparison.</li></ul> <h2>Windows that stretch</h2> <p>A different question: is there a run of neighbouring values, of <em>any</em> length, that adds up to
+	exactly a given target? Trying every start and every end is the number of values squared.</p> <p>If no value is negative, the window can find its own width. Grow it at the right while the total
+	is too small. Shrink it at the left while the total is too large. Making the window longer can
+	only raise the total and making it shorter can only lower it, so neither end ever needs to move
+	backwards, and the whole search is two passes over the values at most.</p> <p>That argument is the thing to check before using it. With negative values in the list, growing the
+	window can lower the total, and the method can walk straight past an answer.</p> <h2>The code</h2> <!----><pre class="shiki github-dark-default" style="background-color:#0d1117;color:#f0f6fc" tabindex="0"><code><span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * The sum of every run of `width` neighbouring values. Each sum is made from</span></span>
+<span class="line"><span style="color:#9198A1"> * the one before: add the value that enters, subtract the one that leaves.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> windowSums</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">values</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[], </span><span style="color:#FFA657">width</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[] {</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> sums</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[] </span><span style="color:#FF7B72">=</span><span style="color:#F0F6FC"> [];</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> sum </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">	values.</span><span style="color:#D2A8FF">forEach</span><span style="color:#F0F6FC">((</span><span style="color:#FFA657">value</span><span style="color:#F0F6FC">, </span><span style="color:#FFA657">i</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">=></span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#F0F6FC">		sum </span><span style="color:#FF7B72">+=</span><span style="color:#F0F6FC"> value;</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (i </span><span style="color:#FF7B72">>=</span><span style="color:#F0F6FC"> width) sum </span><span style="color:#FF7B72">-=</span><span style="color:#F0F6FC"> values[i </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> width];</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (i </span><span style="color:#FF7B72">>=</span><span style="color:#F0F6FC"> width </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">) sums.</span><span style="color:#D2A8FF">push</span><span style="color:#F0F6FC">(sum);</span></span>
+<span class="line"><span style="color:#F0F6FC">	});</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#F0F6FC"> sums;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * Where the first run of `width` items that are all different starts, or -1.</span></span>
+<span class="line"><span style="color:#9198A1"> * The window carries a tally of what is in it, updated at both ends.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> firstDistinctRun</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">T</span><span style="color:#F0F6FC">>(</span><span style="color:#FFA657">items</span><span style="color:#FF7B72">:</span><span style="color:#FFA657"> T</span><span style="color:#F0F6FC">[], </span><span style="color:#FFA657">width</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	const</span><span style="color:#79C0FF"> tally</span><span style="color:#FF7B72"> =</span><span style="color:#FF7B72"> new</span><span style="color:#D2A8FF"> Map</span><span style="color:#F0F6FC">&#x3C;</span><span style="color:#FFA657">T</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">>();</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; i </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> items.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">; i</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">		tally.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(items[i], (tally.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(items[i]) </span><span style="color:#FF7B72">??</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">) </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">);</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (i </span><span style="color:#FF7B72">>=</span><span style="color:#F0F6FC"> width) {</span></span>
+<span class="line"><span style="color:#FF7B72">			const</span><span style="color:#79C0FF"> leaving</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> items[i </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> width];</span></span>
+<span class="line"><span style="color:#FF7B72">			const</span><span style="color:#79C0FF"> left</span><span style="color:#FF7B72"> =</span><span style="color:#F0F6FC"> tally.</span><span style="color:#D2A8FF">get</span><span style="color:#F0F6FC">(leaving)</span><span style="color:#FF7B72">!</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">			if</span><span style="color:#F0F6FC"> (left) tally.</span><span style="color:#D2A8FF">set</span><span style="color:#F0F6FC">(leaving, left);</span></span>
+<span class="line"><span style="color:#FF7B72">			else</span><span style="color:#F0F6FC"> tally.</span><span style="color:#D2A8FF">delete</span><span style="color:#F0F6FC">(leaving);</span></span>
+<span class="line"><span style="color:#F0F6FC">		}</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (i </span><span style="color:#FF7B72">>=</span><span style="color:#F0F6FC"> width </span><span style="color:#FF7B72">-</span><span style="color:#79C0FF"> 1</span><span style="color:#FF7B72"> &#x26;&#x26;</span><span style="color:#F0F6FC"> tally.size </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> width) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> i </span><span style="color:#FF7B72">-</span><span style="color:#F0F6FC"> width </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#FF7B72"> -</span><span style="color:#79C0FF">1</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9198A1">/**</span></span>
+<span class="line"><span style="color:#9198A1"> * The first run of neighbouring values that adds up to `target`, as</span></span>
+<span class="line"><span style="color:#9198A1"> * [start, end) indexes, or null. Values must not be negative: the window</span></span>
+<span class="line"><span style="color:#9198A1"> * grows at the right while the sum is short and shrinks at the left while</span></span>
+<span class="line"><span style="color:#9198A1"> * it is over, so each end only ever moves forward.</span></span>
+<span class="line"><span style="color:#9198A1"> */</span></span>
+<span class="line"><span style="color:#FF7B72">export</span><span style="color:#FF7B72"> function</span><span style="color:#D2A8FF"> runWithSum</span><span style="color:#F0F6FC">(</span><span style="color:#FFA657">values</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">[], </span><span style="color:#FFA657">target</span><span style="color:#FF7B72">:</span><span style="color:#79C0FF"> number</span><span style="color:#F0F6FC">)</span><span style="color:#FF7B72">:</span><span style="color:#F0F6FC"> [</span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">, </span><span style="color:#79C0FF">number</span><span style="color:#F0F6FC">] </span><span style="color:#FF7B72">|</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC"> {</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> start </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	let</span><span style="color:#F0F6FC"> sum </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#FF7B72">	for</span><span style="color:#F0F6FC"> (</span><span style="color:#FF7B72">let</span><span style="color:#F0F6FC"> end </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 0</span><span style="color:#F0F6FC">; end </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> values.</span><span style="color:#79C0FF">length</span><span style="color:#F0F6FC">; end</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">) {</span></span>
+<span class="line"><span style="color:#F0F6FC">		sum </span><span style="color:#FF7B72">+=</span><span style="color:#F0F6FC"> values[end];</span></span>
+<span class="line"><span style="color:#FF7B72">		while</span><span style="color:#F0F6FC"> (sum </span><span style="color:#FF7B72">></span><span style="color:#F0F6FC"> target </span><span style="color:#FF7B72">&#x26;&#x26;</span><span style="color:#F0F6FC"> start </span><span style="color:#FF7B72">&#x3C;</span><span style="color:#F0F6FC"> end) sum </span><span style="color:#FF7B72">-=</span><span style="color:#F0F6FC"> values[start</span><span style="color:#FF7B72">++</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#FF7B72">		if</span><span style="color:#F0F6FC"> (sum </span><span style="color:#FF7B72">===</span><span style="color:#F0F6FC"> target) </span><span style="color:#FF7B72">return</span><span style="color:#F0F6FC"> [start, end </span><span style="color:#FF7B72">+</span><span style="color:#79C0FF"> 1</span><span style="color:#F0F6FC">];</span></span>
+<span class="line"><span style="color:#F0F6FC">	}</span></span>
+<span class="line"><span style="color:#FF7B72">	return</span><span style="color:#79C0FF"> null</span><span style="color:#F0F6FC">;</span></span>
+<span class="line"><span style="color:#F0F6FC">}</span></span></code></pre><!----><!--]--><!--]--><!--]--><!----></article> <!--[0--><h2>Seen in</h2> <p>Advent of Code puzzles where this came up, with the solution I wrote at the time:</p> <ul class="seen-in svelte-12ht9r3"><!--[--><li><a href="https://adventofcode.com/2020/day/9">2020 day 9</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2020/9/9.py">my solution</a></li><li><a href="https://adventofcode.com/2021/day/1">2021 day 1</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2021/1/solve.py">my solution</a></li><li><a href="https://adventofcode.com/2022/day/6">2022 day 6</a> <span class="sep svelte-12ht9r3">·</span> <a href="https://github.com/tellewsen/adventofcode/blob/master/python/2022/6.py">my solution</a></li><!--]--></ul><!--]--></section><!--]--><!--]--><!--]--><!----> <footer class="svelte-12qhfyh"><div class="footer-left svelte-12qhfyh"><span class="svelte-12qhfyh">ellewsen.no</span> — built for speed, not spectacle</div> <div class="footer-links svelte-12qhfyh"><a href="/posts" class="svelte-12qhfyh">posts</a> <a href="/algos" class="svelte-12qhfyh">algos</a> <a href="/utils" class="svelte-12qhfyh">utils</a></div></footer></div><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_dmfejh = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1798465745691"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../internal/immutable/entry/start.BYtz-Gia.js").then(async (kit) => {
+						kit.init(__sveltekit_dmfejh);
+						const app = await import("../internal/immutable/entry/app.DOh45RCw.js");
+						kit.start(app, element, {
+							node_ids: [0, 2, 22],
+							data: [null,null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
