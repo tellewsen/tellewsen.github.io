@@ -9,6 +9,7 @@
 	<ul class="nav-links">
 		<li><a href="/" class:active={path === '/'}>~/home</a></li>
 		<li><a href="/posts" class:active={path.startsWith('/posts')}>~/posts</a></li>
+		<li><a href="/algos" class:active={path.startsWith('/algos')}>~/algos</a></li>
 		<li><a href="/utils" class:active={path.startsWith('/utils')}>~/utils</a></li>
 	</ul>
 </nav>

@@ -15,6 +15,7 @@
 		</div>
 		<div class="footer-links">
 			<a href="/posts">posts</a>
+			<a href="/algos">algos</a>
 			<a href="/utils">utils</a>
 		</div>
 	</footer>

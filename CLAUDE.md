@@ -25,7 +25,8 @@ pre-commit hook, no CI), so run `pnpm format` before committing or deploy
 will refuse. Deploy only after the latest commit is pushed.
 
 Test suite: Vitest, covering the pure logic in src/lib/ (tenk, cube, sun,
-fractran, terminal, tools, dice) plus component tests for the terminal and
+fractran, terminal, tools, dice, algos) plus component tests for the terminal,
+the pages under /algos (`src/routes/algos/algos.test.ts`) and
 every page under /utils except qr and bmi (canvas only). The small tool pages
 share `src/routes/utils/tools.test.ts`; the yatzy page test mocks the WASM
 engine. No tests exist yet for the home page, the posts or the nav.
@@ -91,7 +92,7 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
   the yearly helix, the analemma) for a chosen latitude/longitude, with the
   full derivation on the page. `src/lib/sun/sun.ts` is the pure model (Kepler
   orbit + tilt + horizon rotation; its `§n` comments match the sections in
-  `Derivation.svelte`). Maths is rendered with KaTeX (`Tex.svelte`) at
+  `Derivation.svelte`). Maths is rendered with KaTeX (`src/lib/Tex.svelte`) at
   prerender time. `SkyDome.svelte` is a hand-rolled canvas 3D view; the charts
   are plain SVG, with their axis and date maths in `chart.ts`. `horizons.test.ts` checks the model against
   `horizons.fixture.json`, sun positions fetched once from the JPL Horizons
@@ -105,6 +106,22 @@ This is a **SvelteKit static site** (adapter-static) deployed to GitHub Pages at
   output register instead. Text mode reads each output as a Unicode code point. `messageProgram`
   generates the text preset; it needs distinct characters because a state 2^c
   always continues the same way.
+- `src/routes/algos/` — techniques for solving a kind of problem, one idea per
+  page, each with a made-up example, a demo and the code. Not puzzle
+  solutions: the Advent of Code days a technique came from (sibling repo
+  `adventofcode`) appear only as "seen in" links. `src/lib/algos.ts` is the
+  registry (title, summary, tags, `seenIn`) that the index, the terminal and
+  the `(algo)` group layout read, so add new pages there; the layout draws the
+  title, summary and "seen in" list, and a page holds the text and its demo.
+  Tags come from the fixed `TAGS` list, which also sets their order and the
+  filter buttons on the index; `seenIn` is sorted oldest first on export.
+  An example model built on a technique (`yeast.ts`, `robot.ts`, `terrain.ts`,
+  `shuffle.ts`) sits beside it, and examples must be made up, never a
+  puzzle's own text or sample input.
+  The code is in `src/lib/algos/` (pure, tested). A page shows it with
+  `import code from '#lib/algos/x.ts?highlight'` and `{@html code}`: the
+  `highlight` plugin in `vite.config.ts` runs Shiki at build time, so the code
+  shown is the code the demo runs and no highlighter is shipped.
 - `src/routes/about/` — empty directory (about page not yet created)
 
 ### Blog post pattern
@@ -123,6 +140,7 @@ Each post lives in `src/routes/posts/(post)/YYYYMMDD/` and is served at
 
 - `Nav.svelte` — site navigation bar
 - `Timestamp.svelte` — shows an ISO date in the reader's locale and time zone
+- `Tex.svelte` — KaTeX maths, inline or display (`d`); the page or layout imports `katex/dist/katex.min.css`
 - `FnrGenerator.svelte` — Norwegian FNR (personnummer) generator widget, used by the `/utils/fnr` page
 - `UtilPage.svelte` — shell for every page under `/utils`
 

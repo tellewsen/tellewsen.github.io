@@ -1,3 +1,4 @@
+import { ALGOS, type Algo } from '#lib/algos.ts';
 import type { Post } from '#lib/posts.ts';
 import { UTILS } from '#lib/utils.ts';
 import { base64Decode, base64Encode } from '#lib/tools/b64.ts';
@@ -30,19 +31,26 @@ interface Command {
 	complete?: (posts: Post[]) => string[];
 }
 
+const SECTIONS = ['posts', 'utils', 'algos'];
+/** Pages that open when their name is typed as a command. */
+const PAGE_NAMES = [...UTILS.map((util) => util.name), ...ALGOS.map((algo) => algo.slug)];
+
 const cleanPath = (path: string) => path.replace(/^~?\/+|^~$/, '').replace(/\/+$/, '');
 const postPaths = (posts: Post[]) => posts.map((post) => `posts/${post.slug}`);
 
-/** Site path for `posts/20261101`, `~/utils/qr`, or a bare `20261101` / `qr`. */
+/** Site path for `posts/20261101`, `~/utils/qr`, `algos/buckets`, or a bare `20261101` / `qr`. */
 function resolvePage(arg: string, posts: Post[]): string | null {
 	const path = cleanPath(arg);
 	if (path === '' || path === 'home') return '/';
-	if (path === 'posts' || path === 'utils') return `/${path}`;
+	if (SECTIONS.includes(path)) return `/${path}`;
 	for (const { slug } of posts) {
 		if (path === slug || path === `posts/${slug}`) return `/posts/${slug}`;
 	}
 	for (const { name } of UTILS) {
 		if (path === name || path === `utils/${name}`) return `/utils/${name}`;
+	}
+	for (const { slug } of ALGOS) {
+		if (path === slug || path === `algos/${slug}`) return `/algos/${slug}`;
 	}
 	return null;
 }
@@ -55,6 +63,12 @@ const utilLine = ({ name, desc }: (typeof UTILS)[number]): Line => [
 	{ text: name, href: `/utils/${name}` },
 	{ text: ' '.repeat(Math.max(1, 15 - name.length)) },
 	{ text: desc, kind: 'desc' }
+];
+
+const algoLine = ({ slug, title }: Algo): Line => [
+	{ text: slug, href: `/algos/${slug}` },
+	{ text: ' '.repeat(Math.max(1, 15 - slug.length)) },
+	{ text: title, kind: 'desc' }
 ];
 
 function open(arg: string, posts: Post[]): Output {
@@ -86,9 +100,9 @@ export const COMMANDS: Record<string, Command> = {
 		})
 	},
 	ls: {
-		usage: 'ls [posts|utils]',
+		usage: 'ls [posts|utils|algos]',
 		desc: 'list pages',
-		complete: () => ['posts', 'utils'],
+		complete: () => SECTIONS,
 		run: (arg, posts) => {
 			switch (cleanPath(arg)) {
 				case '':
@@ -96,6 +110,7 @@ export const COMMANDS: Record<string, Command> = {
 						lines: [
 							[{ text: 'posts/', run: 'ls posts' }],
 							[{ text: 'utils/', run: 'ls utils' }],
+							[{ text: 'algos/', run: 'ls algos' }],
 							[{ text: PROFILE_FILE, run: `cat ${PROFILE_FILE}` }]
 						]
 					};
@@ -103,6 +118,8 @@ export const COMMANDS: Record<string, Command> = {
 					return { lines: posts.map(postLine) };
 				case 'utils':
 					return { lines: UTILS.map(utilLine) };
+				case 'algos':
+					return { lines: ALGOS.map(algoLine) };
 				default:
 					throw new Error(`no such directory: ${arg}`);
 			}
@@ -112,10 +129,10 @@ export const COMMANDS: Record<string, Command> = {
 		usage: 'open <page>',
 		desc: 'go to a page (also: cd)',
 		complete: (posts) => [
-			'posts',
-			'utils',
+			...SECTIONS,
 			...postPaths(posts),
-			...UTILS.map((util) => `utils/${util.name}`)
+			...UTILS.map((util) => `utils/${util.name}`),
+			...ALGOS.map((algo) => `algos/${algo.slug}`)
 		],
 		run: open
 	},
@@ -133,14 +150,15 @@ export const COMMANDS: Record<string, Command> = {
 	},
 	grep: {
 		usage: 'grep <text>',
-		desc: 'search post titles, summaries and utils',
+		desc: 'search posts, utils and algos',
 		run: (arg, posts) => {
 			const needle = required(arg).toLowerCase();
 			const hit = (...texts: (string | undefined)[]) =>
 				texts.some((text) => text?.toLowerCase().includes(needle));
 			const lines = [
 				...posts.filter((p) => hit(p.title, p.summary)).map(postLine),
-				...UTILS.filter((u) => hit(u.name, u.desc)).map(utilLine)
+				...UTILS.filter((u) => hit(u.name, u.desc)).map(utilLine),
+				...ALGOS.filter((a) => hit(a.title, a.summary, ...a.tags)).map(algoLine)
 			];
 			return { lines: lines.length ? lines : [muted('no matches')] };
 		}
@@ -248,8 +266,8 @@ export async function execute(input: string, posts: Post[]): Promise<Output> {
 	try {
 		if (command) return await command.run(unquote(rest), posts);
 		if (Object.hasOwn(EASTER_EGGS, name)) return EASTER_EGGS[name](unquote(rest));
-		// Utilities too big for a prompt, such as yatzy, open their page.
-		if (!rest && UTILS.some((util) => util.name === name)) return open(name, posts);
+		// A page's own name opens it: utilities too big for a prompt, such as yatzy, and algos.
+		if (!rest && PAGE_NAMES.includes(name)) return open(name, posts);
 		return {
 			lines: [
 				[
@@ -275,7 +293,8 @@ export function complete(input: string, posts: Post[]): { input: string; options
 				...new Set([
 					...Object.keys(COMMANDS),
 					...Object.keys(ALIASES),
-					...UTILS.map((util) => util.name)
+					...UTILS.map((util) => util.name),
+					...ALGOS.map((algo) => algo.slug)
 				])
 			];
 	const options = pool.filter((option) => option.startsWith(word));

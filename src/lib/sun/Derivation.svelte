@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The working-out behind src/lib/sun/sun.ts. Section numbers match the
 	// § comments there.
-	import T from './Tex.svelte';
+	import T from '#lib/Tex.svelte';
 </script>
 
 <article class="derivation">

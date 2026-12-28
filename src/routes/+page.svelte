@@ -18,6 +18,7 @@
 	</p>
 	<div class="hero-cta fade-in">
 		<a href="/posts" class="btn btn-primary">→ read posts</a>
+		<a href="/algos" class="btn btn-secondary">λ algorithms</a>
 		<a href="/utils" class="btn btn-secondary">⚙ utilities</a>
 	</div>
 </section>

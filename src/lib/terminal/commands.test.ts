@@ -23,7 +23,7 @@ describe('execute', () => {
 
 	it('lists and searches posts', async () => {
 		expect(text(await run('ls posts'))).toContain('2026-11-01  Programs made of fractions');
-		expect(text(await run('grep FIRST'))).toBe('2023-07-02  Hello');
+		expect(text(await run('grep "FIRST POST"'))).toBe('2023-07-02  Hello');
 		expect(text(await run('grep zzz'))).toBe('no matches');
 	});
 
@@ -96,5 +96,21 @@ describe('complete', () => {
 
 	it('leaves free text alone', () => {
 		expect(complete('b64 he', posts)).toEqual({ input: 'b64 he', options: [] });
+	});
+});
+
+describe('algos', () => {
+	it('lists, finds and opens technique pages', async () => {
+		expect(text(await run('ls'))).toContain('algos/');
+		expect(text(await run('ls algos'))).toContain('buckets        Count buckets, not items');
+		expect(text(await run('grep sieving'))).toBe('congruences    Sieving congruences');
+		expect((await run('open algos/buckets')).navigate).toBe('/algos/buckets');
+		expect((await run('cd algos')).navigate).toBe('/algos');
+		expect((await run('congruences')).navigate).toBe('/algos/congruences');
+	});
+
+	it('completes their paths', () => {
+		expect(complete('open algos/b', posts).input).toBe('open algos/buckets ');
+		expect(complete('ls a', posts).input).toBe('ls algos ');
 	});
 });
